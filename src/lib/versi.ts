@@ -5,7 +5,6 @@ import { registerSW } from 'virtual:pwa-register'
 export const VERSI = __VERSI__
 
 let adaBaru = false
-let pasangUlang: ((reload?: boolean) => Promise<void>) | undefined
 let reg: ServiceWorkerRegistration | undefined
 const pendengar = new Set<() => void>()
 const kabari = () => pendengar.forEach(f => f())
@@ -19,7 +18,7 @@ const cekDiam = () => {
  * Server dicek tiap menit selama aplikasi terbuka, dan setiap kali aplikasi dibuka lagi.
  */
 export function pasangSW() {
-  pasangUlang = registerSW({
+  registerSW({
     immediate: true,
     onNeedRefresh() {
       adaBaru = true
@@ -52,10 +51,25 @@ export async function cekPembaruan(): Promise<boolean | null> {
   return adaBaru
 }
 
-/** Pakai versi baru: service worker baru aktif lalu halaman dimuat ulang. Data yang belum terkirim aman di HP. */
-export function perbarui() {
-  if (pasangUlang && adaBaru) void pasangUlang(true)
-  else location.reload()
+/**
+ * Pakai versi baru: aktifkan service worker yang menunggu, lalu SELALU muat ulang halaman.
+ * Tidak memakai updateSW() bawaan plugin: itu hanya memuat ulang bila versi baru diaktifkan dari halaman ini sendiri,
+ * jadi tombolnya diam bila versi baru sudah aktif lewat tab/ikon lain. Data yang belum terkirim aman di HP.
+ */
+export async function perbarui() {
+  let selesai = false
+  const muatUlang = () => {
+    if (selesai) return
+    selesai = true
+    location.reload()
+  }
+  const r = reg ?? (await navigator.serviceWorker?.getRegistration().catch(() => undefined))
+  const menunggu = r?.waiting
+  if (!menunggu) return muatUlang() // sudah aktif (mis. dari tab lain): cukup muat ulang
+  navigator.serviceWorker.addEventListener('controllerchange', muatUlang)
+  menunggu.addEventListener('statechange', () => menunggu.state === 'activated' && muatUlang())
+  menunggu.postMessage({ type: 'SKIP_WAITING' })
+  setTimeout(muatUlang, 4000) // jaga-jaga bila browser tidak mengirim event
 }
 
 export function useAdaVersiBaru() {

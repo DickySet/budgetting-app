@@ -44,7 +44,7 @@ export function TentangAplikasi() {
         </p>
         <div className="mt-3 flex gap-2">
           {ada
-            ? <Button variant="primary" icon="refresh" onClick={perbarui}>Perbarui sekarang</Button>
+            ? <Button variant="primary" icon="refresh" spinning={sibuk} disabled={sibuk} onClick={() => (setSibuk(true), void perbarui())}>{sibuk ? 'Memperbarui…' : 'Perbarui sekarang'}</Button>
             : <Button icon="refresh" spinning={sibuk} disabled={sibuk} onClick={cek}>{sibuk ? 'Mengecek…' : 'Cek pembaruan'}</Button>}
         </div>
       </Card>
