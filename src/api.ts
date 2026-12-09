@@ -155,3 +155,7 @@ export function applyOps(db: DB, ops: Op[]): DB {
   }
   return next as unknown as DB
 }
+
+/** Reksadana dari data NAB harian Pasardana (lewat server). */
+export interface Reksadana { id: string; nama: string; nab: number; tanggal: string; kategori: string }
+export const cariReksadana = (q: string) => call<Reksadana[]>('cariReksadana', { q }, getToken())

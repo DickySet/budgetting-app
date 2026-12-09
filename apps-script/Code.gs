@@ -110,6 +110,7 @@ function doPost(e) {
       case 'hapusPerangkat': return json({ ok: true, data: hapusPerangkat(req.data || {}) });
       case 'tesNotif': return json({ ok: true, data: tesNotif(req.data || {}) });
       case 'updateHarga': return json({ ok: true, data: updateHarga() });
+      case 'cariReksadana': return json({ ok: true, data: cariReksadana((req.data || {}).q) });
       case 'resetData': return json({ ok: true, data: resetData() }); // MASA UJI COBA: hapus baris ini setelah stabil
       default: throw new Error('Aksi tidak dikenal: ' + req.action);
     }
@@ -452,10 +453,11 @@ function updateHarga() {
   var aset = readTable('Aset').filter(function (a) { return a.aktif !== false && a.sumber_harga === 'auto'; });
   var ops = [], log = [];
   var goldPerGram = null;
+  var reksadana = null;
 
   aset.forEach(function (a) {
     try {
-      var price = null;
+      var price = null, tgl = today;
       if (a.jenis === 'saham') {
         price = yahooPrice(String(a.kode).toUpperCase() + '.JK') || gfPrice('IDX:' + String(a.kode).toUpperCase());
       } else if (a.jenis === 'emas') {
@@ -463,10 +465,14 @@ function updateHarga() {
         price = goldPerGram * (Number(a.faktor) || 1);
       } else if (a.jenis === 'kripto') {
         price = yahooPrice(String(a.kode).toUpperCase() + '-IDR');
+      } else if (a.jenis === 'reksadana') {
+        if (reksadana === null) reksadana = ambilReksadana_();
+        var f = reksadana[String(a.kode)];
+        if (f) { price = f.nab; tgl = f.tanggal || today; } // NAB dicatat pada tanggal NAB-nya (biasanya H-1)
       }
       if (price && isFinite(price) && price > 0) {
         price = Math.round(price * 100) / 100;
-        ops.push({ op: 'upsert', table: 'Harga', row: { id: today + '_' + a.id, tanggal: today, aset_id: a.id, harga: price, sumber: 'auto' } });
+        ops.push({ op: 'upsert', table: 'Harga', row: { id: tgl + '_' + a.id, tanggal: tgl, aset_id: a.id, harga: price, sumber: 'auto' } });
         log.push(a.nama + ': ' + price);
       } else {
         log.push(a.nama + ': gagal ambil harga');
@@ -502,6 +508,72 @@ function gfPrice(ticker) {
   var v = Number(cell.getValue());
   cell.clearContent();
   return v > 0 ? v : null;
+}
+
+// ---------------------------------------------------------------- reksadana (NAB harian dari Pasardana)
+
+var PASARDANA_URL = 'https://pasardana.id/api/FundSearchResult/GetAll';
+
+/**
+ * Semua reksadana beserta NAB terakhirnya, { id: { id, nama, nab, tanggal, kategori } }.
+ * Data penuh ±6 MB, jadi versi ringkasnya disimpan di cache 6 jam (dipecah karena batas 100 KB per kunci).
+ */
+function ambilReksadana_() {
+  var teks = bacaCacheBesar_('reksadana');
+  if (!teks) {
+    var res = UrlFetchApp.fetch(PASARDANA_URL, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' } });
+    if (res.getResponseCode() !== 200) throw new Error('data reksadana tidak tersedia (' + res.getResponseCode() + ')');
+    var semua = JSON.parse(res.getContentText().replace(/^\uFEFF/, ''));
+    teks = semua
+      .filter(function (f) { return f.Id && Number(f.NetAssetValue) > 0; })
+      .map(function (f) {
+        return [f.Id, String(f.Name || '').replace(/[|\r\n]/g, ' '), f.NetAssetValue, String(f.LastUpdate || '').slice(0, 10), f.ConservativeCategory || ''].join('|');
+      })
+      .join('\n');
+    simpanCacheBesar_('reksadana', teks, 6 * 3600);
+  }
+  var out = {};
+  teks.split('\n').forEach(function (baris) {
+    var k = baris.split('|');
+    out[k[0]] = { id: k[0], nama: k[1], nab: Number(k[2]), tanggal: k[3], kategori: k[4] };
+  });
+  return out;
+}
+
+/** Cari reksadana menurut nama (semua kata harus ada), untuk form aset. */
+function cariReksadana(q) {
+  var kata = String(q || '').toLowerCase().split(/\s+/).filter(function (w) { return w; });
+  if (!kata.length) return [];
+  var semua = ambilReksadana_();
+  return Object.keys(semua)
+    .map(function (id) { return semua[id]; })
+    .filter(function (f) { var n = f.nama.toLowerCase(); return kata.every(function (w) { return n.indexOf(w) >= 0; }); })
+    .sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal) || a.nama.localeCompare(b.nama); })
+    .slice(0, 12);
+}
+
+/** CacheService membatasi 100 KB per kunci: teks dipecah ke beberapa kunci. Diam bila cache tidak tersedia. */
+function simpanCacheBesar_(kunci, teks, detik) {
+  try {
+    var potong = {}, n = 0;
+    for (var i = 0; i < teks.length; i += 90000) potong[kunci + '_' + n++] = teks.slice(i, i + 90000);
+    potong[kunci + '_n'] = String(n);
+    CacheService.getScriptCache().putAll(potong, detik);
+  } catch (e) { /* tanpa cache: ambil ulang lain kali */ }
+}
+function bacaCacheBesar_(kunci) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var n = Number(cache.get(kunci + '_n'));
+    if (!n) return null;
+    var keys = [];
+    for (var i = 0; i < n; i++) keys.push(kunci + '_' + i);
+    var got = cache.getAll(keys), teks = '';
+    for (var j = 0; j < n; j++) { if (got[keys[j]] == null) return null; teks += got[keys[j]]; }
+    return teks;
+  } catch (e) {
+    return null;
+  }
 }
 
 /** Harga emas dunia (USD/troy oz) × kurs USD/IDR ÷ 31,1 = Rupiah per gram. */

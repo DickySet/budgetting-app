@@ -7,6 +7,7 @@ import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil 
 import { JENIS, KARAT, OPSI_BENTUK_EMAS, PATOKAN_EMAS, URUTAN_JENIS, bentukEmas, kodeEmas, type BentukEmas } from '../investasi/jenis'
 import { ambilHarga } from '../../lib/hargaOtomatis'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
+import { PilihReksadana } from './PilihReksadana'
 
 const OPSI_JENIS = URUTAN_JENIS.map(j => ({ value: j, label: JENIS[j].label }))
 const CONTOH_NAMA: Partial<Record<JenisAset, string>> = { emas: 'mis. Emas Antam', reksadana: 'mis. Sucorinvest Money Market' }
@@ -30,7 +31,8 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
   const [bentuk, setBentuk] = useState<BentukEmas>(baru ? 'lm' : emasAwal.bentuk)
   const [karat, setKarat] = useState(emasAwal.bentuk === 'perhiasan' ? emasAwal.karat : 24)
   const emas = a.jenis === 'emas'
-  const bisaAuto = a.jenis === 'saham' || a.jenis === 'emas' || a.jenis === 'kripto'
+  const bisaAuto = a.jenis === 'saham' || a.jenis === 'emas' || a.jenis === 'kripto' || a.jenis === 'reksadana'
+  const reksadanaAuto = a.jenis === 'reksadana' && a.sumber_harga === 'auto'
   const pakaiKode = a.jenis === 'saham' || a.jenis === 'kripto'
   const dipakai = db.MutasiAset.some(m => m.aset_id === a.id)
 
@@ -85,7 +87,8 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
     onClose()
     berhasil(`Aset ${nama} ${baru ? 'ditambahkan' : 'diperbarui'}${(baru && jumlah > 0) || jumlahBerubah ? ` · ${jumlahText} ${sat.label}` : ''}`)
     // harga otomatis: kirim dulu ke server, lalu minta harga pasarnya
-    if ((baru || jumlahBerubah) && sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
+    const sumberBerubah = sumber_harga !== aset.sumber_harga || kode !== aset.kode
+    if ((baru || jumlahBerubah || sumberBerubah) && sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
   }
 
   return (
@@ -95,7 +98,7 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
           variant="scroll"
           value={a.jenis}
           options={OPSI_JENIS}
-          onChange={jenis => set({ jenis, sumber_harga: jenis === 'reksadana' || jenis === 'lainnya' ? 'manual' : 'auto' })}
+          onChange={jenis => set({ jenis, kode: '', sumber_harga: jenis === 'lainnya' ? 'manual' : 'auto' })}
         />
       </Field>
       {emas && (
@@ -124,6 +127,13 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
             onChange={sumber_harga => set({ sumber_harga })}
           />
         </Field>
+      )}
+      {reksadanaAuto && (
+        <PilihReksadana
+          kode={a.kode}
+          namaAset={a.nama}
+          onPilih={f => setA(prev => ({ ...prev, kode: f?.id ?? '', nama: prev.nama.trim() ? prev.nama : f?.nama ?? '' }))}
+        />
       )}
       {emas && a.sumber_harga === 'auto' && (
         <p className="-mt-1.5 mb-3.5 rounded-2xl bg-zone px-3.5 py-2.5 text-[13px] text-ink-2">
@@ -171,7 +181,7 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
       <Switch checked={a.aktif} onChange={aktif => set({ aktif })} label="Aktif" />
       <div className="mt-2 flex gap-2">
         <HapusAtauNonaktif table="Aset" id={a.id} dipakai={dipakai} onDone={onClose} />
-        <Button variant="primary" grow disabled={!nama || (a.jenis === 'saham' && !a.kode.trim())} onClick={simpan}>Simpan</Button>
+        <Button variant="primary" grow disabled={!nama || (a.jenis === 'saham' && !a.kode.trim()) || (reksadanaAuto && !a.kode)} onClick={simpan}>Simpan</Button>
       </div>
     </Sheet>
   )

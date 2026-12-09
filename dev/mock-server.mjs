@@ -119,6 +119,17 @@ const google = {
     base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'),
     formatDate: (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
   },
+  CacheService: (() => {
+    const isi = new Map() // kunci -> { nilai, habis }
+    const ada = k => { const v = isi.get(k); return v && v.habis > Date.now() ? v.nilai : null }
+    const cache = {
+      get: ada,
+      getAll: keys => Object.fromEntries(keys.map(k => [k, ada(k)]).filter(([, v]) => v !== null)),
+      put: (k, v, s = 600) => isi.set(k, { nilai: String(v), habis: Date.now() + s * 1000 }),
+      putAll: (o, s = 600) => Object.entries(o).forEach(([k, v]) => cache.put(k, v, s))
+    }
+    return { getScriptCache: () => cache }
+  })(),
   UrlFetchApp: {
     // Apps Script sinkron, jadi pakai curl sinkron di sini
     fetch(url, opts = {}) {
@@ -130,7 +141,7 @@ const google = {
         return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ sent: body.messages.length, gone: [] }) }
       }
       try {
-        const out = execFileSync('curl', ['-s', '-A', 'Mozilla/5.0', '--max-time', '15', '-w', '\n%{http_code}', url], { encoding: 'utf8' })
+        const out = execFileSync('curl', ['-s', '-A', 'Mozilla/5.0', '--max-time', '40', '-w', '\n%{http_code}', url], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
         const i = out.lastIndexOf('\n')
         const body = out.slice(0, i), code = Number(out.slice(i + 1))
         return { getResponseCode: () => code, getContentText: () => body }

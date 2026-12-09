@@ -51,6 +51,7 @@ export const kodeEmas = (bentuk: BentukEmas, karat: number) => (bentuk === 'trin
 /** Keterangan singkat di daftar: "Emas, perhiasan 18K", "Saham, BBCA". */
 export function keteranganAset(a: Aset) {
   const jenis = JENIS[a.jenis]?.label ?? a.jenis
+  if (a.jenis === 'reksadana') return a.sumber_harga === 'auto' ? `${jenis}, NAB otomatis` : jenis
   if (a.jenis !== 'emas') return a.kode ? `${jenis}, ${a.kode}` : jenis
   const { bentuk, karat } = bentukEmas(a)
   return `${jenis}, ${bentuk === 'perhiasan' ? `perhiasan ${karat}K` : bentuk === 'tring' ? 'Tring' : 'logam mulia'}`
