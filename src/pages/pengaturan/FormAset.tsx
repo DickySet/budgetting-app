@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
-import { SATUAN, type Aset, type JenisAset, type Op } from '../../types'
+import { SATUAN, type Aset, type JenisAset, type MutasiAset, type Op } from '../../types'
+import { hitungPosisi } from '../../calc'
 import { parseDecimal, today, uid } from '../../format'
 import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
 import { JENIS, URUTAN_JENIS } from '../investasi/jenis'
@@ -15,7 +16,10 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
   const { db, commit, sync, updateHarga } = useStore()
   const [a, setA] = useState(aset)
   const baru = !db.Aset.some(x => x.id === aset.id)
-  const [jumlahText, setJumlahText] = useState('')
+  // jumlah yang dipegang sekarang (aset lama), untuk diisi awal dan dikoreksi langsung di sini
+  const [posisiAwal] = useState(() => (baru ? null : hitungPosisi(db, aset)))
+  const jumlahLama = posisiAwal?.jumlah ?? 0
+  const [jumlahText, setJumlahText] = useState(() => (jumlahLama ? String(+jumlahLama.toFixed(8)).replace('.', ',') : ''))
   const [hargaSekarang, setHargaSekarang] = useState(0)
   const sat = SATUAN[a.jenis]
   const jumlah = parseDecimal(jumlahText) || 0
@@ -26,6 +30,30 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
 
   const nama = a.nama.trim() || (pakaiKode ? a.kode.trim().toUpperCase() : '')
   const sumber_harga = bisaAuto ? a.sumber_harga : 'manual'
+
+  /**
+   * Koreksi jumlah aset lama tanpa lewat rekening (saldo tidak berubah):
+   * - hanya ada satu catatan "kepemilikan awal" → jumlahnya langsung diganti;
+   * - selain itu → catatan "Penyesuaian jumlah": tambah dinilai harga pasar, kurang memakai harga rata-rata (tidak dihitung untung/rugi).
+   */
+  const opsKoreksiJumlah = (tgl: string): Op[] => {
+    if (baru || jumlahText.trim() === '' || Math.abs(jumlah - jumlahLama) < 1e-9) return []
+    const list = db.MutasiAset.filter(m => m.aset_id === aset.id)
+    const satuAwal = list.length === 1 && list[0].tipe === 'beli' && !list[0].akun_id ? list[0] : null
+    if (satuAwal) {
+      return jumlah > 0
+        ? [{ op: 'upsert', table: 'MutasiAset', row: { ...satuAwal, jumlah } as unknown as { id: string } & Record<string, unknown> }]
+        : [{ op: 'delete', table: 'MutasiAset', id: satuAwal.id }]
+    }
+    const selisih = jumlah - jumlahLama
+    const rata = jumlahLama > 0 ? (posisiAwal?.modal ?? 0) / jumlahLama : 0
+    const m: MutasiAset = {
+      id: uid(), tanggal: tgl, aset_id: aset.id, tipe: selisih > 0 ? 'beli' : 'jual', jumlah: Math.abs(selisih),
+      nominal: selisih > 0 ? 0 : Math.round(rata * -selisih), akun_id: '', kantong_id: '', catatan: 'Penyesuaian jumlah', oleh: '', dibuat: new Date().toISOString()
+    }
+    return [{ op: 'upsert', table: 'MutasiAset', row: m as unknown as { id: string } & Record<string, unknown> }]
+  }
+  const jumlahBerubah = !baru && jumlahText.trim() !== '' && Math.abs(jumlah - jumlahLama) >= 1e-9
 
   const simpan = () => {
     const row: Aset = { ...a, nama, kode: a.kode.trim().toUpperCase(), sumber_harga, faktor: a.faktor || 1 }
@@ -38,14 +66,15 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
         row: { id: uid(), tanggal: tgl, aset_id: row.id, tipe: 'beli', jumlah, nominal: 0, akun_id: '', kantong_id: '', catatan: 'Kepemilikan awal', oleh: '', dibuat: new Date().toISOString() }
       })
     }
+    ops.push(...opsKoreksiJumlah(tgl))
     if (baru && sumber_harga === 'manual' && hargaSekarang > 0) {
       ops.push({ op: 'upsert', table: 'Harga', row: { id: `${tgl}_${row.id}`, tanggal: tgl, aset_id: row.id, harga: hargaSekarang, sumber: 'manual' } })
     }
     commit(ops)
     onClose()
-    berhasil(`Aset ${nama} ${baru ? 'ditambahkan' : 'diperbarui'}${baru && jumlah > 0 ? ` · ${jumlahText} ${sat.label}` : ''}`)
-    // harga otomatis untuk aset baru: kirim dulu ke server, lalu minta harga pasarnya
-    if (baru && sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
+    berhasil(`Aset ${nama} ${baru ? 'ditambahkan' : 'diperbarui'}${(baru && jumlah > 0) || jumlahBerubah ? ` · ${jumlahText} ${sat.label}` : ''}`)
+    // harga otomatis: kirim dulu ke server, lalu minta harga pasarnya
+    if ((baru || jumlahBerubah) && sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
   }
 
   return (
@@ -90,12 +119,13 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
           />
         </Field>
       )}
-      {baru && (
-        <>
-          <Field
-            label={`Jumlah dimiliki sekarang (${sat.label})`}
-            hint={a.jenis === 'saham' ? '1 lot = 100 lembar.' : a.jenis === 'reksadana' ? 'Lihat jumlah unit di aplikasi reksadana (menu portofolio).' : 'Boleh dikosongkan dan diisi nanti lewat Beli.'}
-          >
+      <Field
+        label={`Jumlah dimiliki sekarang (${sat.label})`}
+        hint={
+          jumlahBerubah ? `Dikoreksi dari ${String(+jumlahLama.toFixed(8)).replace('.', ',')} ${sat.label}. Saldo rekening tidak berubah; beli/jual pakai uang dicatat lewat tombol Beli/Jual di halaman Investasi.`
+            : a.jenis === 'saham' ? '1 lot = 100 lembar.' : a.jenis === 'reksadana' ? 'Lihat jumlah unit di aplikasi reksadana (menu portofolio).' : 'Boleh dikosongkan dan diisi nanti lewat Beli.'
+        }
+      >
             <Input
               inputMode="decimal"
               value={jumlahText}
@@ -103,6 +133,8 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
               onChange={e => setJumlahText(e.target.value)}
             />
           </Field>
+      {baru && (
+        <>
           {sumber_harga === 'manual' && (
             <NominalInput
               label={`Harga per ${sat.hargaPer} sekarang (opsional)`}
