@@ -19,17 +19,27 @@ import { FormAset } from './pengaturan/FormAset'
 import { FormGaji } from './pengaturan/FormGaji'
 import { akunBaru, asetBaru, kantongBaru } from './pengaturan/baru'
 
-const KUNCI_SELESAI = 'kk_mulai_selesai'
+const KUNCI_SELESAI = 'kk_mulai_selesai' // tanda lama, per perangkat
+const KUNCI_SELESAI_BERSAMA = 'persiapan_selesai' // di sheet Pengaturan: berlaku untuk semua perangkat
 
 /**
- * Layar persiapan tampil selama belum ada rekening/aset, atau database masih tanpa transaksi
- * dan HP ini belum menekan "Mulai mencatat".
+ * Layar persiapan tampil selama belum ada rekening/aset, atau selama persiapan belum beres:
+ * belum ada transaksi, keempat langkah belum lengkap, dan belum ada yang menekan "Mulai mencatat"
+ * (di perangkat mana pun).
  */
 export function usePerluMulai() {
-  const { db } = useStore()
-  const [selesai, setSelesai] = usePersistentState(KUNCI_SELESAI, false)
+  const { db, upsert } = useStore()
+  const gaji = useGaji()
+  const [selesaiLokal, setSelesaiLokal] = usePersistentState(KUNCI_SELESAI, false)
+  const selesaiBersama = db.Pengaturan.some(p => p.id === KUNCI_SELESAI_BERSAMA && p.nilai)
   const kosong = !db.Akun.length && !db.Aset.length
-  return [kosong || (!selesai && !db.Transaksi.length), () => setSelesai(true)] as const
+  const lengkap = db.Akun.some(a => a.aktif) && db.Kantong.length > 0 && gaji.list.length > 0 && db.Aset.length > 0
+  const perlu = kosong || (!selesaiLokal && !selesaiBersama && !lengkap && !db.Transaksi.length)
+  const selesai = () => {
+    setSelesaiLokal(true)
+    if (!selesaiBersama) upsert('Pengaturan', { id: KUNCI_SELESAI_BERSAMA, nilai: today() })
+  }
+  return [perlu, selesai] as const
 }
 
 interface Langkah {
