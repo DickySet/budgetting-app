@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import type { Akun } from '../../types'
-import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
 const TIPE: { value: Akun['tipe']; label: string }[] = [
@@ -30,7 +30,7 @@ export function FormAkun({ akun, onClose }: { akun: Akun; onClose: () => void })
       <Switch checked={a.aktif} onChange={aktif => set({ aktif })} label="Aktif" />
       <div className="mt-2 flex gap-2">
         <HapusAtauNonaktif table="Akun" id={a.id} dipakai={dipakai} onDone={onClose} />
-        <Button variant="primary" grow disabled={!a.nama.trim()} onClick={() => { upsert('Akun', { ...a, nama: a.nama.trim() }); onClose() }}>Simpan</Button>
+        <Button variant="primary" grow disabled={!a.nama.trim()} onClick={() => { upsert('Akun', { ...a, nama: a.nama.trim() }); onClose(); berhasil(`Rekening ${a.nama.trim()} ${akun.nama ? 'diperbarui' : 'ditambahkan'}`) }}>Simpan</Button>
       </div>
     </Sheet>
   )

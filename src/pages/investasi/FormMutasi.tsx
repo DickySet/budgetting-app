@@ -3,7 +3,7 @@ import { useStore } from '../../store'
 import { parseDecimal, rp, today, uid } from '../../format'
 import { SATUAN, type Aset, type MutasiAset } from '../../types'
 import { AkunSelect, KantongSelect } from '../../components/pickers'
-import { Button, Field, Input, NominalInput, Segmented, Sheet, confirmTwice } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Segmented, Sheet, berhasil, confirmTwice } from '../../components/ui'
 
 /** Catat beli / jual aset. */
 export function FormMutasi({ aset, tipe, edit, onClose }: { aset: Aset; tipe: 'beli' | 'jual'; edit?: MutasiAset; onClose: () => void }) {
@@ -24,11 +24,13 @@ export function FormMutasi({ aset, tipe, edit, onClose }: { aset: Aset; tipe: 'b
     if (!m.nominal || m.nominal <= 0) return setErr('Isi nominal Rupiah')
     upsert('MutasiAset', { ...m, jumlah, dibuat: m.dibuat || new Date().toISOString() })
     onClose()
+    berhasil(edit ? 'Perubahan disimpan' : `${beli ? 'Pembelian' : 'Penjualan'} ${aset.nama} ${rp(m.nominal)} dicatat`)
   }
   const hapus = () => {
     if (!edit || !confirmTwice()) return
     remove('MutasiAset', edit.id)
     onClose()
+    berhasil(`${beli ? 'Pembelian' : 'Penjualan'} dihapus`)
   }
 
   return (

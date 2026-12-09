@@ -7,9 +7,10 @@ import type { Akun, Transaksi } from '../types'
 import { cn } from '../lib/cn'
 import { gajiBelumDibagi, periodeDari, periodeTarget, sudahDibagi } from '../lib/bagiGaji'
 import { bukaBagiGaji } from '../lib/aksi'
+import { LayarMulai, usePerluMulai } from './Mulai'
 import { itemVariants } from '../lib/motion'
 import { useToggle } from '../hooks/usePersistentState'
-import { Body, Hero, HeroTitle } from '../components/layout/Page'
+import { Body, Hero } from '../components/layout/Page'
 import type { Tab } from '../components/layout/BottomNav'
 import { NetWorthChart } from '../components/charts/NetWorthChart'
 import { Ledger } from '../components/Ledger'
@@ -31,6 +32,7 @@ export function Beranda({ go, tambah }: { go: (tab: Tab) => void; tambah: (tipe:
   const { db, sembunyi, setSembunyi } = useStore()
   const [edit, setEdit] = useState<Transaksi | null>(null)
   const [grafik, toggleGrafik] = useToggle('kk_grafik_beranda')
+  const [perluMulai, selesaiMulai] = usePerluMulai()
 
   const saldo = useMemo(() => hitungSaldo(db), [db])
   const posisi = useMemo(() => semuaPosisi(db), [db])
@@ -45,19 +47,7 @@ export function Beranda({ go, tambah }: { go: (tab: Tab) => void; tambah: (tipe:
   const { masuk, keluar } = useArusBulan(bulan)
   const berubah = riwayat.length > 1 ? r.total - riwayat[riwayat.length - 2].total : null
 
-  if (!db.Akun.length && !db.Aset.length) {
-    return (
-      <>
-        <Hero><HeroTitle>Mulai dari rekening</HeroTitle></Hero>
-        <Body>
-          <Empty>
-            <p>Tambahkan rekening (BCA, Seabank, tunai) dan aset investasi kalian beserta saldonya sekarang.</p>
-            <Button variant="primary" className="mt-3" onClick={() => go('atur')}>Atur rekening & aset</Button>
-          </Empty>
-        </Body>
-      </>
-    )
-  }
+  if (perluMulai) return <LayarMulai onSelesai={selesaiMulai} />
 
   return (
     <>

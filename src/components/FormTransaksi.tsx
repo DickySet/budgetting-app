@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import type { Transaksi } from '../types'
-import { today, uid } from '../format'
+import { rp, today, uid } from '../format'
 import { AkunSelect, KantongSelect } from './pickers'
 import { periodeDari, sudahDibagi } from '../lib/bagiGaji'
 import { bukaBagiGaji } from '../lib/aksi'
-import { Button, ChipGroup, Field, Input, NominalInput, Segmented, Sheet, confirmTwice } from './ui'
+import { Button, ChipGroup, Field, Input, NominalInput, Segmented, Sheet, berhasil, confirmTwice } from './ui'
+
+const NAMA_TIPE = { masuk: 'Pemasukan', keluar: 'Pengeluaran', transfer: 'Transfer' } as const
 
 const SARAN = {
   keluar: ['Makan', 'Jajan', 'Belanja', 'Bensin', 'Transport', 'Kos', 'Listrik', 'Kuota'],
@@ -60,6 +62,7 @@ export function FormTransaksi({ edit, tipeAwal = 'keluar', onClose }: { edit?: T
     })
     localStorage.setItem(LAST_AKUN, t.akun_id)
     onClose()
+    berhasil(edit ? 'Perubahan transaksi disimpan' : `${NAMA_TIPE[t.tipe]} ${rp(t.nominal)} dicatat`)
     // gaji baru dicatat (31 hari terakhir) dan periodenya belum dibagi → langsung tawarkan pembagian ke pos-pos.
     // Periode: gaji yang cair mulai tgl 20 dianggap gaji bulan depan (25 Nov → Desember).
     const baru = Date.parse(today()) - Date.parse(t.tanggal) <= 31 * 864e5 && t.tanggal <= today()
@@ -72,6 +75,7 @@ export function FormTransaksi({ edit, tipeAwal = 'keluar', onClose }: { edit?: T
     if (!edit || !confirmTwice()) return
     remove('Transaksi', edit.id)
     onClose()
+    berhasil('Transaksi dihapus')
   }
 
   return (

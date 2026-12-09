@@ -1,6 +1,7 @@
 /**
- * Backend Keuangan Keluarga — Google Apps Script
- * Ditempel di spreadsheet database (Extensions > Apps Script).
+ * Backend Neraca (keuangan keluarga) — Google Apps Script
+ * Bisa ditempel di spreadsheet (Extensions > Apps Script), atau di project Apps Script yang berdiri sendiri:
+ * di project mandiri, `setup` membuat spreadsheet "Neraca – Database" di Drive dan mengingat id-nya.
  *
  * Langkah pertama kali (lihat README):
  *   1. Isi LOGIN_USERNAME & LOGIN_PASSWORD di bawah, jalankan fungsi `setup`.
@@ -36,8 +37,24 @@ var NUM_COLS = ['saldo_awal', 'target', 'nominal', 'jumlah', 'harga', 'faktor', 
 
 // ---------------------------------------------------------------- setup
 
+/** Spreadsheet database: yang menempel ke script ini, atau yang dibuat `setup` untuk project mandiri. */
+function db_() {
+  var ss = SpreadsheetApp.getActive();
+  if (ss) return ss;
+  var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  throw new Error('Database belum ada. Jalankan fungsi setup dulu.');
+}
+
 function setup() {
   var ss = SpreadsheetApp.getActive();
+  if (!ss) {
+    var p = PropertiesService.getScriptProperties();
+    var id = p.getProperty('SPREADSHEET_ID');
+    ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Neraca – Database');
+    p.setProperty('SPREADSHEET_ID', ss.getId());
+    Logger.log('Database spreadsheet: ' + ss.getUrl());
+  }
   ss.setSpreadsheetTimeZone(TZ);
   Object.keys(SCHEMA).forEach(function (name) {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name);
@@ -52,8 +69,10 @@ function setup() {
       sh.protect().setDescription('Sebaiknya diubah lewat aplikasi').setWarningOnly(true);
     }
   });
-  var def = ss.getSheetByName('Sheet1');
-  if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
+  // tab bawaan yang kosong (mis. "Sheet1") dibuang
+  ss.getSheets().forEach(function (sh) {
+    if (!SCHEMA[sh.getName()] && sh.getName() !== '_gf' && sh.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sh);
+  });
 
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SECRET')) props.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
@@ -138,7 +157,7 @@ function verifyToken(token) {
 
 function sheet(name) {
   if (!SCHEMA[name]) throw new Error('Tabel tidak dikenal: ' + name);
-  var ss = SpreadsheetApp.getActive();
+  var ss = db_();
   var sh = ss.getSheetByName(name);
   if (!sh && PRIVAT.indexOf(name) >= 0) {
     // tabel baru yang ditambahkan setelah setup awal: buat otomatis
@@ -440,7 +459,7 @@ function yahooPrice(symbol) {
 
 /** Cadangan: rumus GOOGLEFINANCE di sheet bantu tersembunyi. */
 function gfPrice(ticker) {
-  var ss = SpreadsheetApp.getActive();
+  var ss = db_();
   var sh = ss.getSheetByName('_gf') || ss.insertSheet('_gf').hideSheet();
   var cell = sh.getRange('A1');
   cell.setFormula('=GOOGLEFINANCE("' + ticker.replace(/"/g, '') + '")');

@@ -23,7 +23,8 @@ interface Store {
   upsert: <T extends TableName>(table: T, row: Row<T>) => void
   remove: (table: TableName, id: string) => void
   commit: (ops: Op[]) => void
-  sync: () => Promise<void>
+  /** true = berhasil */
+  sync: () => Promise<boolean>
   updateHarga: () => Promise<string>
   login: (u: string, p: string) => Promise<void>
   logout: () => void
@@ -50,10 +51,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const sync = useCallback(async () => {
-    if (!api.getToken()) return
+    if (!api.getToken()) return false
     if (busy.current) {
       again.current = true
-      return
+      return true
     }
     busy.current = true
     setStatus('syncing')
@@ -74,6 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSyncedAt(api.getSyncedAt())
       setError(null)
       setStatus('idle')
+      return true
     } catch (e) {
       if (e instanceof api.AuthError) {
         api.setToken(null)
@@ -83,6 +85,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setStatus(navigator.onLine ? 'error' : 'offline')
         setError(e instanceof Error ? e.message : String(e))
       }
+      return false
     } finally {
       busy.current = false
       if (again.current) {

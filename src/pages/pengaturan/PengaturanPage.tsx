@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { BERSAMA, useStore, type Tema } from '../../store'
+import { useStore, type Tema } from '../../store'
 import { hitungSaldo } from '../../calc'
-import { namaBulan, rp, today, uid, waktuSinkron } from '../../format'
+import { namaBulan, rp, today, waktuSinkron } from '../../format'
 import { gajiPada, type GajiAcuan } from '../../lib/gaji'
 import { useGaji } from '../../hooks/useGaji'
 import type { Akun, Aset, Kantong } from '../../types'
 import { getApiUrl } from '../../api'
 import { exportCsv } from '../../lib/exportCsv'
 import { Body, Hero, HeroTitle } from '../../components/layout/Page'
-import { Button, Card, ListRow, RowValue, Section, Segmented, confirmTwice } from '../../components/ui'
+import { Button, Card, ListRow, RowValue, Section, Segmented, berhasil, confirmTwice, gagal } from '../../components/ui'
 import { Icon } from '../../components/Icon'
 import { FormAkun } from './FormAkun'
+import { akunBaru as buatAkun, asetBaru as buatAset, kantongBaru as buatKantong } from './baru'
 import { FormKantong } from './FormKantong'
 import { FormAset } from './FormAset'
 import { FormGaji } from './FormGaji'
@@ -20,7 +21,6 @@ import { PengaturanNotifikasi } from './Notifikasi'
 const TEMA: { value: Tema; label: string }[] = [
   { value: 'terang', label: 'Terang' }, { value: 'gelap', label: 'Gelap' }, { value: 'sistem', label: 'Ikut HP' }
 ]
-const nextUrut = (rows: { urutan: number }[]) => rows.reduce((m, r) => Math.max(m, r.urutan || 0), 0) + 1
 const Arrow = () => <Icon name="right" size={16} className="text-ink-2" />
 
 export function PengaturanPage() {
@@ -32,11 +32,10 @@ export function PengaturanPage() {
   const gaji = useGaji()
   const gajiSekarang = gajiPada(gaji.list, today().slice(0, 7))
   const saldo = useMemo(() => hitungSaldo(db), [db])
-  const pemilik = BERSAMA
 
-  const akunBaru = () => setAkunForm({ id: uid(), nama: '', tipe: 'bank', pemilik, saldo_awal: 0, urutan: nextUrut(db.Akun), aktif: true })
-  const kantongBaru = (akunId: string) => setKantongForm({ id: uid(), akun_id: akunId, nama: '', saldo_awal: 0, target: 0, urutan: nextUrut(db.Kantong), aktif: true })
-  const asetBaru = () => setAsetForm({ id: uid(), nama: '', jenis: 'saham', kode: '', pemilik, sumber_harga: 'auto', faktor: 1, return_tahunan: 0, urutan: nextUrut(db.Aset), aktif: true })
+  const akunBaru = () => setAkunForm(buatAkun(db))
+  const kantongBaru = (akunId: string) => setKantongForm(buatKantong(db, akunId))
+  const asetBaru = () => setAsetForm(buatAset(db))
 
   return (
     <>
@@ -122,9 +121,9 @@ export function PengaturanPage() {
           </p>
           <p className="mt-1 text-[13px] break-all text-ink-2">Server: {getApiUrl() || 'belum diisi'}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button icon="refresh" spinning={status === 'syncing'} onClick={() => sync()} disabled={status === 'syncing'}>Sinkron sekarang</Button>
-            <Button icon="download" onClick={() => exportCsv(db)}>Export CSV</Button>
-            <Button variant="danger" icon="logout" onClick={() => (pending === 0 || confirmTwice('Ada data belum terkirim. Tekan sekali lagi untuk tetap keluar')) && logout()}>
+            <Button icon="refresh" spinning={status === 'syncing'} onClick={async () => ((await sync()) ? berhasil('Data tersinkron') : gagal('Gagal sinkron. Data tetap aman di HP ini, coba lagi nanti.'))} disabled={status === 'syncing'}>Sinkron sekarang</Button>
+            <Button icon="download" onClick={() => { exportCsv(db); berhasil('File CSV diunduh') }}>Export CSV</Button>
+            <Button variant="danger" icon="logout" onClick={() => (pending === 0 || confirmTwice('Ada data belum terkirim. Tekan sekali lagi untuk tetap keluar')) && (logout(), berhasil('Berhasil keluar'))}>
               Keluar
             </Button>
           </div>

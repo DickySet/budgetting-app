@@ -10,12 +10,13 @@ import type { Tab } from '../../components/layout/navigation'
 import { FormTransaksi } from '../../components/FormTransaksi'
 import { CashflowChart, CashflowLegend } from '../../components/charts/CashflowChart'
 import { TrendChart } from '../../components/charts/TrendChart'
-import { Button, DataTable, DateRangePicker, Empty, MetricCard, Panel, TrendPill } from '../../components/ui'
+import { Button, DataTable, DateRangePicker, MetricCard, Panel, TrendPill } from '../../components/ui'
 import { KOLOM_INVESTASI, TotalInvestasi } from '../investasi/kolom'
 import { FormGaji } from '../pengaturan/FormGaji'
 import { useGaji } from '../../hooks/useGaji'
 import { gajiPada } from '../../lib/gaji'
 import { PageHeader } from '../../components/layout/Page'
+import { LayarMulai, usePerluMulai } from '../Mulai'
 import { useLaporan } from './useLaporan'
 import { KartuSaldo } from './KartuSaldo'
 import { PoinEvaluasi } from './PoinEvaluasi'
@@ -32,16 +33,9 @@ export function LaporanPage({ go, tambah }: { go: (tab: Tab) => void; tambah: (t
   const [formGaji, setFormGaji] = useState(false)
   const gaji = useGaji()
   const gajiAktif = gajiPada(gaji.list, l.per.slice(0, 7))
+  const [perluMulai, selesaiMulai] = usePerluMulai()
 
-  if (!db.Akun.length && !db.Aset.length) {
-    return (
-      <Empty>
-        <h1 className="font-display text-[28px] font-semibold text-ink">Belum ada data</h1>
-        <p>Tambahkan rekening dan aset investasi dulu, dasbor akan terisi otomatis.</p>
-        <Button variant="primary" size="md" className="mt-3" onClick={() => go('atur')}>Atur rekening & aset</Button>
-      </Empty>
-    )
-  }
+  if (perluMulai) return <LayarMulai onSelesai={selesaiMulai} />
 
   const granularitas = namaGranularitas(l.ember)
   const labelX = (t: string) => (granularitas === 'bulanan' ? bulanPendek(t.slice(0, 7)) : tglSingkat(t))

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../../store'
 import { num, today } from '../../format'
 import { SATUAN, type Aset, type Harga } from '../../types'
-import { Button, Field, Input, NominalInput, Sheet, Switch } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Sheet, Switch, berhasil } from '../../components/ui'
 
 const PETUNJUK: Partial<Record<Aset['jenis'], string>> = {
   reksadana: 'Isi NAB per unit terbaru (lihat di aplikasi Bareksa).',
@@ -36,6 +36,7 @@ export function FormHarga({ aset, onClose }: { aset: Aset; onClose: () => void }
       upsert('Harga', row)
     }
     onClose()
+    berhasil(`Harga ${aset.nama} diperbarui`)
   }
 
   return (

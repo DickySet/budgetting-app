@@ -64,6 +64,7 @@ class Range {
 }
 class Sheet {
   constructor(name) { this.name = name; this.rows = []; this.protections = [] }
+  getName() { return this.name }
   getRange(a, b, c, d) {
     if (typeof a === 'string') return new Range(this, 1, 1)
     return new Range(this, a, b, c, d)

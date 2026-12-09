@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import type { Aset, JenisAset } from '../../types'
-import { Button, Field, Input, Segmented, Sheet, Switch } from '../../components/ui'
+import { Button, Field, Input, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
 import { JENIS, URUTAN_JENIS } from '../investasi/jenis'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
@@ -26,6 +26,7 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
       faktor: a.faktor || 1
     })
     onClose()
+    berhasil(`Aset ${a.nama.trim()} ${aset.nama ? 'diperbarui' : 'ditambahkan'}`)
   }
 
   return (

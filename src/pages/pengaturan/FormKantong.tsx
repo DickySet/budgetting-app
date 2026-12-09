@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import type { Kantong } from '../../types'
-import { Button, Field, Input, NominalInput, Sheet, Switch } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Sheet, Switch, berhasil } from '../../components/ui'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
 export function FormKantong({ kantong, onClose }: { kantong: Kantong; onClose: () => void }) {
@@ -21,7 +21,7 @@ export function FormKantong({ kantong, onClose }: { kantong: Kantong; onClose: (
       <Switch checked={k.aktif} onChange={aktif => set({ aktif })} label="Aktif" />
       <div className="mt-2 flex gap-2">
         <HapusAtauNonaktif table="Kantong" id={k.id} dipakai={dipakai} onDone={onClose} />
-        <Button variant="primary" grow disabled={!k.nama.trim()} onClick={() => { upsert('Kantong', { ...k, nama: k.nama.trim() }); onClose() }}>Simpan</Button>
+        <Button variant="primary" grow disabled={!k.nama.trim()} onClick={() => { upsert('Kantong', { ...k, nama: k.nama.trim() }); onClose(); berhasil(`Kantong ${k.nama.trim()} ${kantong.nama ? 'diperbarui' : 'ditambahkan'}`) }}>Simpan</Button>
       </div>
     </Sheet>
   )

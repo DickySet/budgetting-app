@@ -1,4 +1,4 @@
-# Keuangan Kita
+# Neraca
 
 PWA catatan keuangan & investasi keluarga. Datanya disimpan di **Google Spreadsheet**, backend-nya **Google Apps Script**, frontend-nya di-hosting di **Vercel**. Semuanya gratis.
 
@@ -40,7 +40,7 @@ HP (PWA, Vercel)  ⇄  Apps Script Web App  ⇄  Google Spreadsheet
 
 ### 1. Spreadsheet + Apps Script
 
-1. Buat **Google Spreadsheet baru**, misalnya "Keuangan Kita – Database".
+1. Buat **Google Spreadsheet baru**, misalnya "Neraca – Database".
 2. Buka menu **Extensions → Apps Script**.
 3. Hapus isi `Code.gs`, lalu paste semua isi file [`apps-script/Code.gs`](apps-script/Code.gs).
 4. Klik ⚙️ **Project Settings**, centang **Show "appsscript.json" manifest file in editor**. Buka `appsscript.json`, lalu paste isi [`apps-script/appsscript.json`](apps-script/appsscript.json).
@@ -125,6 +125,10 @@ node dev/mock-server.mjs --seed   # backend tiruan: menjalankan Code.gs asli di 
 npm run dev                        # http://localhost:5173 → isi server http://localhost:8787
 npm run build                      # build produksi ke dist/
 ```
+
+- Mulai dari nol (tanpa data contoh): `node dev/mock-server.mjs`, tanpa `--seed`.
+- `.env.development.local` berisi `VITE_API_URL=http://localhost:8787`, jadi saat development login langsung ke server tiruan.
+- Pratinjau ukuran HP di laptop: buka `http://localhost:5173/dev/hp.html`.
 
 `dev/mock-server.mjs` menjalankan `apps-script/Code.gs` yang asli dengan tiruan layanan Google, jadi perubahan di backend bisa dites lokal. Data contohnya ada di `dev/seed.json`.
 

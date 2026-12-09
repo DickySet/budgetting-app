@@ -3,7 +3,7 @@ import { useStore } from '../../store'
 import * as api from '../../api'
 import { rp } from '../../format'
 import { aktifkan, bacaPref, cekStatus, matikan, perbaruiPref, type PrefNotif, type StatusNotif } from '../../lib/push'
-import { Button, Card, Collapse, Field, Input, NominalInput, Section, Switch, toast } from '../../components/ui'
+import { Button, Card, Collapse, Field, Input, NominalInput, Section, Switch, berhasil, gagal } from '../../components/ui'
 
 const KUNCI_BATAS = 'notif_batas_besar'
 
@@ -33,7 +33,7 @@ export function PengaturanNotifikasi() {
     try {
       await fn()
     } catch (e) {
-      toast(e instanceof Error ? e.message : String(e))
+      gagal(e instanceof Error ? e.message : String(e))
     } finally {
       setSibuk(false)
     }
@@ -61,10 +61,11 @@ export function PengaturanNotifikasi() {
               if (on) {
                 const s = await aktifkan(pref)
                 setStatus(s)
-                if (s === 'aktif') toast('Notifikasi aktif')
+                if (s === 'aktif') berhasil('Notifikasi aktif di perangkat ini')
               } else {
                 await matikan()
                 setStatus('mati')
+                berhasil('Notifikasi dimatikan')
               }
             })
           }}
@@ -95,7 +96,7 @@ export function PengaturanNotifikasi() {
             />
             <NominalInput label="Batas pengeluaran besar" value={batas} onChange={setBatas} />
             {batas !== batasTersimpan && (
-              <Button size="sm" variant="primary" className="-mt-1 mb-3" onClick={() => upsert('Pengaturan', { id: KUNCI_BATAS, nilai: String(batas) })}>
+              <Button size="sm" variant="primary" className="-mt-1 mb-3" onClick={() => { upsert('Pengaturan', { id: KUNCI_BATAS, nilai: String(batas) }); berhasil(`Batas pengeluaran besar ${rp(batas)} disimpan`) }}>
                 Simpan batas {rp(batas)}
               </Button>
             )}
@@ -106,7 +107,7 @@ export function PengaturanNotifikasi() {
               disabled={sibuk}
               onClick={() => jalankan(async () => {
                 await api.tesNotif()
-                toast('Notifikasi percobaan dikirim')
+                berhasil('Notifikasi percobaan dikirim')
               })}
             >
               Kirim notifikasi percobaan

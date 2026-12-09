@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { namaBulan, today } from '../../format'
+import { namaBulan, rp, today } from '../../format'
 import type { GajiAcuan } from '../../lib/gaji'
 import { useGaji } from '../../hooks/useGaji'
-import { Button, Field, Input, NominalInput, Sheet, confirmTwice } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Sheet, berhasil, confirmTwice } from '../../components/ui'
 
 /** Tambah / ubah gaji acuan. `edit` kosong = entri baru (default: mulai Januari tahun ini). Render di dalam <AnimatePresence>. */
 export function FormGaji({ edit, onClose }: { edit?: GajiAcuan; onClose: () => void }) {
@@ -19,6 +19,7 @@ export function FormGaji({ edit, onClose }: { edit?: GajiAcuan; onClose: () => v
     if (edit && edit.mulai !== mulai) hapus(edit.mulai)
     set({ mulai, nominal })
     onClose()
+    berhasil(`Gaji acuan ${rp(nominal)} mulai ${namaBulan(mulai)} disimpan`)
   }
 
   return (
@@ -32,7 +33,7 @@ export function FormGaji({ edit, onClose }: { edit?: GajiAcuan; onClose: () => v
       </Field>
       {err && <p className="mb-2 text-[15px] text-down">{err}</p>}
       <div className="mt-2 flex gap-2">
-        {edit && <Button variant="danger" onClick={() => { if (confirmTwice()) { hapus(edit.mulai); onClose() } }}>Hapus</Button>}
+        {edit && <Button variant="danger" onClick={() => { if (confirmTwice()) { hapus(edit.mulai); onClose(); berhasil('Gaji acuan dihapus') } }}>Hapus</Button>}
         <Button variant="primary" grow onClick={simpan}>Simpan</Button>
       </div>
     </Sheet>

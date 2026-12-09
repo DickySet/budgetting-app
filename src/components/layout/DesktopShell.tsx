@@ -1,3 +1,4 @@
+import { NAMA_APP } from '../../lib/merek'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { useStore } from '../../store'
@@ -20,7 +21,7 @@ export function DesktopShell({
         <div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-6 px-8">
           <div className="flex items-center gap-2.5">
             <span className="on-brand card-grad grid size-9 place-items-center rounded-xl font-display text-[13px] font-bold">Rp</span>
-            <span className="font-display text-[18px] font-semibold tracking-tight">Keuangan Kita</span>
+            <span className="font-display text-[18px] font-semibold tracking-tight">{NAMA_APP}</span>
           </div>
 
           <nav aria-label="Halaman" className="mx-auto flex gap-1 rounded-full border border-rule bg-surface p-1 shadow-card">

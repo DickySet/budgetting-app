@@ -10,7 +10,7 @@ import {
   sudahDibagi, type Pos
 } from '../lib/bagiGaji'
 import { AkunSelect } from './pickers'
-import { Button, Field, IconButton, Input, NominalInput, Select, Sheet, toast } from './ui'
+import { Button, Field, IconButton, Input, NominalInput, Select, Sheet, berhasil } from './ui'
 
 /**
  * Bagi gaji satu periode ke pos-pos (kantong/rekening) sekaligus. Gaji cair di akhir bulan untuk bulan depan,
@@ -63,7 +63,7 @@ export function BagiGaji({ gaji: gajiTx, onClose }: { gaji?: Transaksi; onClose:
   const bagikan = () => {
     if (salah) return
     commit(opsBagiGaji({ ym, tanggal, akunGaji, gaji, gajiTxId: awal.sudah?.id, pos }))
-    toast(`Gaji dibagi ke ${jumlahPos} pos`)
+    berhasil(`Gaji ${namaBulan(ym)} dibagi ke ${jumlahPos} pos`)
     onClose()
   }
 

@@ -16,9 +16,9 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//]
       },
       manifest: {
-        name: 'Keuangan Kita',
-        short_name: 'Keuangan',
-        description: 'Catatan keuangan & investasi keluarga',
+        name: 'Neraca',
+        short_name: 'Neraca',
+        description: 'Keuangan keluarga, dicatat berdua',
         lang: 'id',
         start_url: '/',
         display: 'standalone',

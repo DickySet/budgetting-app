@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
+import { berhasil, gagal } from '../../components/ui'
 
 /** Minta server memperbarui harga pasar, simpan pesan hasilnya. */
 export function useRefreshHarga() {
@@ -10,9 +11,13 @@ export function useRefreshHarga() {
     setLoading(true)
     setMsg('')
     try {
-      setMsg(await updateHarga())
+      const m = await updateHarga()
+      setMsg(m)
+      berhasil(m)
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e))
+      const m = e instanceof Error ? e.message : String(e)
+      setMsg(m)
+      gagal(m)
     } finally {
       setLoading(false)
     }

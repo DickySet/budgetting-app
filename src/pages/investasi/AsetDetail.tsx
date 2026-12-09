@@ -6,7 +6,7 @@ import { num, rp, rpShort, tglPendek } from '../../format'
 import { SATUAN, type MutasiAset } from '../../types'
 import { LineChart } from '../../components/charts/LineChart'
 import {
-  Button, Disclosure, Empty, Glyph, ListRow, ProfitLoss, RowValue, Section, Sheet, Stat, Stats, confirmTwice
+  Button, Disclosure, Empty, Glyph, ListRow, ProfitLoss, RowValue, Section, Sheet, Stat, Stats, berhasil, confirmTwice
 } from '../../components/ui'
 import { JENIS, LABEL_HARGA } from './jenis'
 import { FormMutasi } from './FormMutasi'
@@ -93,7 +93,7 @@ function DetailSheet({ asetId, onClose, buka }: { asetId: string; onClose: () =>
               title={rp(h.harga)}
               subtitle={`${tglPendek(h.tanggal)}, ${h.sumber}`}
               trailing={h.sumber === 'manual'
-                ? <Button variant="ghost" size="link" className="text-down" onClick={() => confirmTwice() && remove('Harga', h.id)}>Hapus</Button>
+                ? <Button variant="ghost" size="link" className="text-down" onClick={() => confirmTwice() && (remove('Harga', h.id), berhasil('Harga dihapus'))}>Hapus</Button>
                 : undefined}
             />
           ))}
