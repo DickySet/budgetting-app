@@ -4,12 +4,14 @@ import { SATUAN, type Aset, type JenisAset, type MutasiAset, type Op } from '../
 import { hitungPosisi } from '../../calc'
 import { parseDecimal, today, uid } from '../../format'
 import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
-import { JENIS, URUTAN_JENIS } from '../investasi/jenis'
+import { JENIS, KARAT, OPSI_BENTUK_EMAS, URUTAN_JENIS, bentukEmas, kodeEmas, type BentukEmas } from '../investasi/jenis'
 import { ambilHarga } from '../../lib/hargaOtomatis'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
 const OPSI_JENIS = URUTAN_JENIS.map(j => ({ value: j, label: JENIS[j].label }))
 const CONTOH_NAMA: Partial<Record<JenisAset, string>> = { emas: 'mis. Emas Antam', reksadana: 'mis. Sucorinvest Money Market' }
+const CONTOH_EMAS: Record<BentukEmas, string> = { lm: 'mis. Emas Antam', tring: 'mis. Tring Pegadaian', perhiasan: 'mis. Kalung, Cincin nikah' }
+const OPSI_KARAT = KARAT.map(k => ({ value: String(k), label: `${k}K` }))
 const angka = (s: string) => Number(s.replace(',', '.')) || 0
 
 export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void }) {
@@ -24,6 +26,10 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
   const sat = SATUAN[a.jenis]
   const jumlah = parseDecimal(jumlahText) || 0
   const set = (p: Partial<Aset>) => setA(prev => ({ ...prev, ...p }))
+  const emasAwal = bentukEmas(aset)
+  const [bentuk, setBentuk] = useState<BentukEmas>(baru ? 'lm' : emasAwal.bentuk)
+  const [karat, setKarat] = useState(emasAwal.bentuk === 'perhiasan' ? emasAwal.karat : 24)
+  const emas = a.jenis === 'emas'
   const bisaAuto = a.jenis === 'saham' || a.jenis === 'emas' || a.jenis === 'kripto'
   const pakaiKode = a.jenis === 'saham' || a.jenis === 'kripto'
   const dipakai = db.MutasiAset.some(m => m.aset_id === a.id)
@@ -56,7 +62,12 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
   const jumlahBerubah = !baru && jumlahText.trim() !== '' && Math.abs(jumlah - jumlahLama) >= 1e-9
 
   const simpan = () => {
-    const row: Aset = { ...a, nama, kode: a.kode.trim().toUpperCase(), sumber_harga, faktor: a.faktor || 1 }
+    // emas: Tring memakai faktor hasil kalibrasi ke harga aplikasinya; logam mulia & perhiasan = kadar ÷ 24 (nilai emas murni)
+    const faktor = !emas ? a.faktor || 1
+      : bentuk === 'tring' ? (!baru && emasAwal.bentuk === 'tring' ? aset.faktor || 1 : 1)
+        : Math.round((karat / 24) * 10000) / 10000
+    const kode = emas ? kodeEmas(bentuk, karat) : a.kode.trim().toUpperCase()
+    const row: Aset = { ...a, nama, kode, sumber_harga, faktor }
     const tgl = today()
     const ops: Op[] = [{ op: 'upsert', table: 'Aset', row: row as unknown as { id: string } & Record<string, unknown> }]
     // aset baru: jumlah yang sudah dimiliki dicatat sebagai kepemilikan awal (tanpa rekening, harga beli dari harga pasar)
@@ -87,8 +98,18 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
           onChange={jenis => set({ jenis, sumber_harga: jenis === 'reksadana' || jenis === 'lainnya' ? 'manual' : 'auto' })}
         />
       </Field>
+      {emas && (
+        <Field label="Bentuk" as="div">
+          <Segmented value={bentuk} options={OPSI_BENTUK_EMAS} onChange={setBentuk} />
+        </Field>
+      )}
+      {emas && bentuk === 'perhiasan' && (
+        <Field label="Kadar" as="div" hint="Lihat cap di perhiasan atau notanya. 24K = emas murni, 18K = 75% emas.">
+          <Segmented variant="scroll" value={String(karat)} options={OPSI_KARAT} onChange={v => setKarat(Number(v))} />
+        </Field>
+      )}
       <Field label="Nama">
-        <Input value={a.nama} placeholder={pakaiKode && a.kode ? a.kode : CONTOH_NAMA[a.jenis] ?? 'mis. BBCA'} onChange={e => set({ nama: e.target.value })} />
+        <Input value={a.nama} placeholder={pakaiKode && a.kode ? a.kode : emas ? CONTOH_EMAS[bentuk] : CONTOH_NAMA[a.jenis] ?? 'mis. BBCA'} onChange={e => set({ nama: e.target.value })} />
       </Field>
       {pakaiKode && (
         <Field label={a.jenis === 'saham' ? 'Kode saham (IDX)' : 'Kode koin'}>
@@ -104,10 +125,12 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
           />
         </Field>
       )}
-      {a.jenis === 'emas' && a.sumber_harga === 'auto' && (
-        <Field label="Faktor harga (1 = harga emas dunia)" hint="Dikalibrasi otomatis saat kamu input harga buyback asli di halaman aset.">
-          <Input inputMode="decimal" value={String(a.faktor || 1).replace('.', ',')} onChange={e => set({ faktor: angka(e.target.value) || 1 })} />
-        </Field>
+      {emas && a.sumber_harga === 'auto' && (
+        <p className="-mt-1.5 mb-3.5 rounded-2xl bg-zone px-3.5 py-2.5 text-[13px] text-ink-2">
+          {bentuk === 'tring'
+            ? 'Harga mengikuti aplikasi Tring. Setelah disimpan, buka aset ini → Input harga → isi harga per gram di aplikasi Tring sekali; selanjutnya ikut naik-turun tiap hari.'
+            : `Dinilai dari kandungan emas murninya: gram × ${bentuk === 'perhiasan' ? `${karat}K (${Math.round((karat / 24) * 1000) / 10}%)` : '24K'} × harga emas murni hari ini, sama untuk toko mana pun. Harga jual sebenarnya tercatat saat kamu Jual.`}
+        </p>
       )}
       {a.sumber_harga === 'manual' && (
         <Field label="Perkiraan return per tahun (%), opsional" hint="Dipakai untuk mengestimasi nilai harian di antara input harga manual.">

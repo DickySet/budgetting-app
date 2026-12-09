@@ -3,12 +3,12 @@ import { AnimatePresence } from 'motion/react'
 import { useStore } from '../../store'
 import { hitungPosisi, mutasiUrut, riwayatNilai } from '../../calc'
 import { num, rp, rpShort, tglPendek } from '../../format'
-import { SATUAN, type MutasiAset } from '../../types'
+import { SATUAN, type Aset, type MutasiAset } from '../../types'
 import { LineChart } from '../../components/charts/LineChart'
 import {
   Button, Disclosure, Empty, Glyph, ListRow, ProfitLoss, RowValue, Section, Sheet, Stat, Stats, berhasil, confirmTwice
 } from '../../components/ui'
-import { JENIS, LABEL_HARGA } from './jenis'
+import { JENIS, LABEL_HARGA, bentukEmas } from './jenis'
 import { FormMutasi } from './FormMutasi'
 import { FormHarga } from './FormHarga'
 
@@ -55,11 +55,7 @@ function DetailSheet({ asetId, onClose, buka }: { asetId: string; onClose: () =>
         {p.hargaTanggal && <> ({LABEL_HARGA[p.hargaJenis]}, {tglPendek(p.hargaTanggal)})</>}
         {p.jumlah > 0 && <>, harga rata-rata beli {rp(p.modal / (p.jumlah * sat.pengali))}/{sat.hargaPer}</>}
       </p>
-      {aset.jenis === 'emas' && aset.sumber_harga === 'auto' && (
-        <p className="mt-1 text-[13px] text-ink-2">
-          Harga otomatis = harga emas dunia × kurs × faktor {num(aset.faktor || 1)}. Kalibrasi faktornya lewat “Input harga” dengan harga buyback asli.
-        </p>
-      )}
+      {aset.jenis === 'emas' && aset.sumber_harga === 'auto' && <KeteranganEmas aset={aset} onKalibrasi={() => buka({ tipe: 'harga' })} />}
 
       <div className="mt-4 flex gap-2">
         <Button variant="primary" size="md" grow icon="plus" onClick={() => buka({ tipe: 'mutasi', jenis: 'beli' })}>Beli</Button>
@@ -100,5 +96,26 @@ function DetailSheet({ asetId, onClose, buka }: { asetId: string; onClose: () =>
         </Section>
       )}
     </Sheet>
+  )
+}
+
+/** Cara harga emas otomatis dihitung, sesuai bentuknya. */
+function KeteranganEmas({ aset, onKalibrasi }: { aset: Aset; onKalibrasi: () => void }) {
+  const { bentuk, karat } = bentukEmas(aset)
+  if (bentuk === 'tring') {
+    const belum = (aset.faktor || 1) === 1
+    return (
+      <p className="mt-1 text-[13px] text-ink-2">
+        {belum ? 'Harga belum disamakan dengan aplikasi Tring; sementara memakai harga emas murni. ' : 'Harga mengikuti aplikasi Tring dan ikut naik-turun harian bersama harga emas dunia. Kalau mulai beda, samakan lagi. '}
+        <Button variant="ghost" size="link" onClick={onKalibrasi}>{belum ? 'Samakan dengan Tring' : 'Samakan lagi'}</Button>
+      </p>
+    )
+  }
+  return (
+    <p className="mt-1 text-[13px] text-ink-2">
+      {bentuk === 'perhiasan'
+        ? `Nilai = berat × kadar ${karat}K (${Math.round((karat / 24) * 1000) / 10}% emas) × harga emas murni hari ini. Ongkos bikin tidak ikut dinilai, jadi wajar terlihat rugi di awal.`
+        : 'Nilai = kandungan emas murni × harga emas murni hari ini, sama untuk toko mana pun. Harga jual sebenarnya tercatat saat kamu Jual.'}
+    </p>
   )
 }

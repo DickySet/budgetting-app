@@ -3,12 +3,12 @@ import { num, pct, rp } from '../../format'
 import { SATUAN } from '../../types'
 import { cn } from '../../lib/cn'
 import { ProfitLoss, type Kolom } from '../../components/ui'
-import { JENIS, LABEL_HARGA } from './jenis'
+import { LABEL_HARGA, keteranganAset } from './jenis'
 
 const aset: Kolom<Posisi> = { key: 'aset', label: 'Aset', render: p => (
   <span>
     <span className="font-medium">{p.aset.nama}</span>
-    <span className="ml-2 text-[12px] text-ink-2">{JENIS[p.aset.jenis]?.label ?? p.aset.jenis}{p.aset.kode ? `, ${p.aset.kode}` : ''}</span>
+    <span className="ml-2 text-[12px] text-ink-2">{keteranganAset(p.aset)}</span>
   </span>
 ) }
 const modal: Kolom<Posisi> = { key: 'modal', label: 'Modal', align: 'right', render: p => <span className="amt text-ink-2">{rp(p.modal)}</span> }

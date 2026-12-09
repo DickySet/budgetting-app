@@ -20,6 +20,7 @@ import { PengaturanNotifikasi } from './Notifikasi'
 import { ResetData } from './ResetData'
 import { TentangAplikasi } from './TentangAplikasi'
 import { FITUR_RESET_DATA } from '../../lib/fitur'
+import { keteranganAset } from '../investasi/jenis'
 
 const TEMA: { value: Tema; label: string }[] = [
   { value: 'terang', label: 'Terang' }, { value: 'gelap', label: 'Gelap' }, { value: 'sistem', label: 'Ikut HP' }
@@ -82,7 +83,7 @@ export function PengaturanPage() {
               <div key={a.id} className="border-b border-rule last:border-0">
                 <ListRow
                   title={a.nama}
-                  subtitle={`${a.jenis}${a.kode ? ` ${a.kode}` : ''}, harga ${a.sumber_harga}${a.aktif ? '' : ', nonaktif'}`}
+                  subtitle={`${keteranganAset(a)}, harga ${a.sumber_harga}${a.aktif ? '' : ', nonaktif'}`}
                   onClick={() => setAsetForm(a)}
                   trailing={<Arrow />}
                 />

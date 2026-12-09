@@ -1,5 +1,5 @@
 import type { Posisi } from '../../calc'
-import type { JenisAset } from '../../types'
+import type { Aset, JenisAset } from '../../types'
 import type { IconName } from '../../components/Icon'
 
 export const URUTAN_JENIS: JenisAset[] = ['saham', 'emas', 'reksadana', 'kripto', 'lainnya']
@@ -14,4 +14,36 @@ export const JENIS: Record<JenisAset, { label: string; icon: IconName }> = {
 
 export const LABEL_HARGA: Record<Posisi['hargaJenis'], string> = {
   auto: 'otomatis', manual: 'input manual', estimasi: 'estimasi', 'harga beli': 'harga beli', kosong: 'belum ada harga'
+}
+
+// ---------------------------------------------------------------- bentuk emas
+/**
+ * Logam mulia & perhiasan dinilai dari kandungan emas murninya (gram × kadar × harga emas murni hari ini),
+ * sama untuk toko mana pun. Tring mengikuti harga di aplikasinya (faktor dikalibrasi lewat "Input harga").
+ * Disimpan di kolom `kode`: 'LM', 'TRING', atau kadar perhiasan mis. '18K'. Faktor = kadar ÷ 24.
+ */
+export type BentukEmas = 'lm' | 'tring' | 'perhiasan'
+export const KARAT = [24, 22, 18, 17, 16, 8] as const
+export const OPSI_BENTUK_EMAS: { value: BentukEmas; label: string }[] = [
+  { value: 'lm', label: 'Logam mulia' }, { value: 'tring', label: 'Tring' }, { value: 'perhiasan', label: 'Perhiasan' }
+]
+
+export function bentukEmas(a: Pick<Aset, 'kode' | 'nama'>): { bentuk: BentukEmas; karat: number } {
+  const k = (a.kode || '').trim().toUpperCase()
+  if (k === 'TRING') return { bentuk: 'tring', karat: 24 }
+  const m = k.match(/^(\d+)K$/)
+  if (m) return { bentuk: 'perhiasan', karat: Number(m[1]) }
+  if (k === 'LM') return { bentuk: 'lm', karat: 24 }
+  // data lama tanpa kode: tebak dari nama
+  return { bentuk: /tring|pegadaian/i.test(a.nama) ? 'tring' : 'lm', karat: 24 }
+}
+
+export const kodeEmas = (bentuk: BentukEmas, karat: number) => (bentuk === 'tring' ? 'TRING' : bentuk === 'perhiasan' ? `${karat}K` : 'LM')
+
+/** Keterangan singkat di daftar: "Emas, perhiasan 18K", "Saham, BBCA". */
+export function keteranganAset(a: Aset) {
+  const jenis = JENIS[a.jenis]?.label ?? a.jenis
+  if (a.jenis !== 'emas') return a.kode ? `${jenis}, ${a.kode}` : jenis
+  const { bentuk, karat } = bentukEmas(a)
+  return `${jenis}, ${bentuk === 'perhiasan' ? `perhiasan ${karat}K` : bentuk === 'tring' ? 'Tring' : 'logam mulia'}`
 }
