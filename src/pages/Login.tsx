@@ -62,11 +62,12 @@ export function Login() {
           <p className="mt-1 mb-5 text-[15px] text-ink-2 max-lg:[@media(max-height:600px)]:hidden">Pakai akun bersama yang dibuat saat setup.</p>
 
           <Field label="Username">
-            <IsianIkon icon="user" autoComplete="username" autoCapitalize="none" spellCheck={false} value={u} onChange={e => setU(e.target.value)} required />
+            <IsianIkon icon="user" placeholder="Masukkan username" autoComplete="username" autoCapitalize="none" spellCheck={false} value={u} onChange={e => setU(e.target.value)} required />
           </Field>
           <Field label="Password">
             <IsianIkon
               icon="lock"
+              placeholder="Masukkan password"
               type={lihat ? 'text' : 'password'}
               autoComplete="current-password"
               value={p}

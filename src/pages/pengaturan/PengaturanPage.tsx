@@ -18,6 +18,7 @@ import { FormAset } from './FormAset'
 import { FormGaji } from './FormGaji'
 import { PengaturanNotifikasi } from './Notifikasi'
 import { ResetData } from './ResetData'
+import { TentangAplikasi } from './TentangAplikasi'
 import { FITUR_RESET_DATA } from '../../lib/fitur'
 
 const TEMA: { value: Tema; label: string }[] = [
@@ -134,6 +135,8 @@ export function PengaturanPage() {
             </Button>
           </div>
         </Section>
+
+        <TentangAplikasi />
 
         {FITUR_RESET_DATA && <Section title="Mode dev"><ResetData /></Section>}
         </div>

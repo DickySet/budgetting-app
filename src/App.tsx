@@ -20,6 +20,7 @@ import { FormTransaksi } from './components/FormTransaksi'
 import { BagiGaji } from './components/BagiGaji'
 import { dengarBukaBagiGaji } from './lib/aksi'
 import { Toaster } from './components/ui'
+import { PitaVersiBaru } from './components/VersiBaru'
 
 /**
  * Dua tampilan, data sama:
@@ -35,7 +36,7 @@ export default function App() {
   const [bagiGaji, setBagiGaji] = useState<{ gaji?: Transaksi } | null>(null)
   useEffect(() => dengarBukaBagiGaji(gaji => setBagiGaji({ gaji })), [])
 
-  if (!loggedIn) return <><Login /><Toaster /></>
+  if (!loggedIn) return <><Login /><Toaster /><PitaVersiBaru /></>
 
   const catat = () => (db.Akun.length ? setTambah('keluar') : setTab('atur'))
   const halaman: Record<Tab, ReactNode> = {
@@ -63,6 +64,7 @@ export default function App() {
         <DesktopShell tab={tab} onTab={setTab} onAdd={catat}>{isi}</DesktopShell>
         {form}
         <Toaster />
+        <PitaVersiBaru />
       </>
     )
   }
@@ -74,6 +76,7 @@ export default function App() {
       <BottomNav tab={tab} onTab={setTab} onAdd={catat} />
       {form}
       <Toaster />
+      <PitaVersiBaru />
     </div>
   )
 }
