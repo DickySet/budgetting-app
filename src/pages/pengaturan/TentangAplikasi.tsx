@@ -5,7 +5,7 @@ import { VERSI, cekPembaruan, perbarui, useAdaVersiBaru } from '../../lib/versi'
 import { Button, Card, Section, berhasil, gagal, toast } from '../../components/ui'
 
 /** Versi yang sedang dipakai HP ini (commit + waktu build) dan tombol cek pembaruan. */
-export function TentangAplikasi() {
+export function TentangAplikasi({ polos = false }: { polos?: boolean }) {
   const ada = useAdaVersiBaru()
   const [sibuk, setSibuk] = useState(false)
   const dev = import.meta.env.DEV
@@ -25,7 +25,7 @@ export function TentangAplikasi() {
   }
 
   return (
-    <Section title="Versi aplikasi">
+    <Section title={polos ? undefined : 'Versi aplikasi'} className={polos ? 'mt-0' : undefined}>
       <Card className="py-3.5">
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-display text-[17px] font-semibold">{NAMA_APP} {VERSI.versi}</span>

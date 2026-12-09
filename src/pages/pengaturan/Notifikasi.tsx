@@ -15,7 +15,7 @@ const PESAN: Partial<Record<StatusNotif, string>> = {
 }
 
 /** Atur notifikasi untuk HP ini + batas pengeluaran besar (berlaku untuk semua HP). */
-export function PengaturanNotifikasi() {
+export function PengaturanNotifikasi({ polos = false }: { polos?: boolean }) {
   const { db, upsert } = useStore()
   const [status, setStatus] = useState<StatusNotif | null>(null)
   const [pref, setPref] = useState<PrefNotif>(bacaPref)
@@ -48,7 +48,12 @@ export function PengaturanNotifikasi() {
   }
 
   return (
-    <Section title="Notifikasi" lipat="kk_lipat_notif" ringkas={status && (aktif ? <span className="text-up">Aktif</span> : 'Mati')}>
+    <Section
+      title={polos ? undefined : 'Notifikasi'}
+      lipat={polos ? undefined : 'kk_lipat_notif'}
+      ringkas={status && (aktif ? <span className="text-up">Aktif</span> : 'Mati')}
+      className={polos ? 'mt-0' : undefined}
+    >
       <p className="mb-2 text-[14px] text-ink-2">Muncul saat HP lain mencatat pemasukan atau pengeluaran, dan saat pengeluaran perlu diperhatikan.</p>
       <Card className="py-3.5">
         <Switch
