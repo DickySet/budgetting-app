@@ -3,6 +3,8 @@ import { motion } from 'motion/react'
 import { cn } from '../../lib/cn'
 import { itemVariants, spring } from '../../lib/motion'
 import { Icon, type IconName } from '../Icon'
+import { useToggle } from '../../hooks/usePersistentState'
+import { Chevron, Collapse } from './Collapse'
 
 /** Lingkaran ikon / inisial di kiri baris. */
 export function Glyph({ icon, text, tone = 'default' }: { icon?: IconName; text?: string; tone?: 'default' | 'in' | 'brand' }) {
@@ -81,7 +83,19 @@ export function Card({ children, className }: { children: ReactNode; className?:
 }
 
 /** Bagian halaman: judul + aksi di kanan + isi. Ikut animasi muncul bergiliran. */
-export function Section({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({
+  title, action, children, className, lipat, ringkas
+}: {
+  title?: ReactNode
+  action?: ReactNode
+  children: ReactNode
+  className?: string
+  /** kunci penyimpanan: judul jadi tombol buka/tutup, statusnya diingat di perangkat ini (awalnya tertutup) */
+  lipat?: string
+  /** ringkasan kecil di samping judul saat tertutup, mis. "Aktif" */
+  ringkas?: ReactNode
+}) {
+  if (lipat) return <SectionLipat {...{ title, children, className, lipat, ringkas }} />
   return (
     <motion.section variants={itemVariants} className={cn('mt-6', className)}>
       {title && (
@@ -91,6 +105,22 @@ export function Section({ title, action, children, className }: { title?: ReactN
         </div>
       )}
       {children}
+    </motion.section>
+  )
+}
+
+function SectionLipat({ title, children, className, lipat, ringkas }: { title?: ReactNode; children: ReactNode; className?: string; lipat: string; ringkas?: ReactNode }) {
+  const [open, toggle] = useToggle(lipat, false)
+  return (
+    <motion.section variants={itemVariants} className={cn('mt-6', className)}>
+      <button type="button" aria-expanded={open} onClick={toggle} className="group flex w-full items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3.5 text-left shadow-card">
+        <h2 className="font-display text-[19px] font-semibold tracking-tight">{title}</h2>
+        <span className="inline-flex items-center gap-2 text-[14px] text-ink-2">
+          {!open && ringkas}
+          <Chevron open={open} />
+        </span>
+      </button>
+      <Collapse open={open}><div className="pt-3">{children}</div></Collapse>
     </motion.section>
   )
 }

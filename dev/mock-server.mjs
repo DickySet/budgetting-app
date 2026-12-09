@@ -76,6 +76,7 @@ class Sheet {
   getMaxRows() { return 1000 }
   appendRow(row) { this.rows[this.getLastRow()] = [...row] }
   deleteRow(n) { this.rows.splice(n - 1, 1) }
+  deleteRows(n, k) { this.rows.splice(n - 1, k) }
   setFrozenRows() {}
   hideSheet() { return this }
   protect() { const p = { setDescription: () => p, setWarningOnly: () => p }; this.protections.push(p); return p }

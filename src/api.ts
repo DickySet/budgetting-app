@@ -131,6 +131,9 @@ export const daftarPerangkat = (d: DataPerangkat) => call('daftarPerangkat', { i
 export const hapusPerangkat = () => call('hapusPerangkat', { id: perangkatId() }, getToken())
 export const tesNotif = () => call<{ sent: number }>('tesNotif', { id: perangkatId() }, getToken())
 
+/** MASA UJI COBA: kosongkan semua data di server. */
+export const resetData = () => call<{ dihapus: number }>('resetData', undefined, getToken())
+
 export async function triggerUpdateHarga() {
   return call<{ tanggal: string; updated: number; log: string[] }>('updateHarga', undefined, getToken())
 }

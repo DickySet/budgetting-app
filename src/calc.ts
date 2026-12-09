@@ -69,6 +69,19 @@ function hargaTerakhir(harga: Harga[], asetId: string, sampai: string) {
   return best
 }
 
+/**
+ * Harga untuk menilai kepemilikan awal yang dicatat tanpa harga beli (nominal 0):
+ * harga pertama sejak tanggal dicatat (sampai `sampai`), atau harga terakhir sebelumnya.
+ */
+function hargaModal(harga: Harga[], asetId: string, tanggal: string, sampai: string) {
+  let sesudah: Harga | null = null
+  for (const h of harga) {
+    if (h.aset_id !== asetId || h.tanggal < tanggal || h.tanggal > sampai) continue
+    if (!sesudah || h.tanggal < sesudah.tanggal) sesudah = h
+  }
+  return (sesudah ?? hargaTerakhir(harga, asetId, tanggal))?.harga ?? 0
+}
+
 function hariAntara(a: string, b: string) {
   return (Date.parse(b) - Date.parse(a)) / 86400000
 }
@@ -83,9 +96,11 @@ export function hitungPosisi(db: DB, aset: Aset, sampai = today()): Posisi {
   const mutasi = db.MutasiAset.filter(m => m.aset_id === aset.id && m.tanggal <= sampai).sort(byDate)
   for (const m of mutasi) {
     if (m.tipe === 'beli') {
+      // tanpa harga beli (kepemilikan awal): modal = nilai pasar saat mulai dicatat
+      const nominal = m.nominal > 0 ? m.nominal : m.jumlah * pengali * hargaModal(db.Harga, aset.id, m.tanggal, sampai)
       jumlah += m.jumlah
-      modal += m.nominal
-      if (m.jumlah > 0) hargaBeliTerakhir = { harga: m.nominal / (m.jumlah * pengali), tanggal: m.tanggal }
+      modal += nominal
+      if (m.jumlah > 0 && nominal > 0) hargaBeliTerakhir = { harga: nominal / (m.jumlah * pengali), tanggal: m.tanggal }
     } else {
       const avg = jumlah > 0 ? modal / jumlah : 0
       const keluar = Math.min(m.jumlah, jumlah)

@@ -30,7 +30,8 @@ export function Login() {
       setShowUrl(true)
       return setErr('Isi alamat server: URL Web App dari Apps Script (https://script.google.com/macros/s/…/exec).')
     }
-    setApiUrl(url)
+    // simpan hanya bila diisi manual; kalau dari build (VITE_API_URL), jangan dikunci di browser
+    if (url.trim() !== (import.meta.env.VITE_API_URL || '')) setApiUrl(url)
     setLoading(true)
     try {
       await login(u, p)

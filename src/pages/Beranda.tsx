@@ -216,9 +216,9 @@ function KartuBagiGaji() {
       <span aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-8 size-24 rounded-full border-[14px] border-ink/[0.07]" />
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink/12"><Icon name="transfer" size={18} /></span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[16px] font-semibold">{gaji ? 'Bagi' : 'Catat & bagi'} gaji {namaBulan(periode).split(' ')[0]}</span>
+        <span className="block font-display text-[16px] font-semibold">{gaji ? 'Bagi' : 'Atur'} gaji {namaBulan(periode).split(' ')[0]}</span>
         <span className="block text-[13px] text-ink-2">
-          {gaji ? `Gaji ${rp(gaji.nominal)} sudah masuk, tinggal dibagi ke pos-pos.` : 'Sudah gajian? Catat dan bagikan ke pos-pos sekali tekan.'}
+          {gaji ? `Gaji ${rp(gaji.nominal)} sudah masuk, tinggal dibagi ke kantong.` : 'Sudah gajian? Isi totalnya, langsung bagi ke kantong.'}
         </span>
       </span>
       <Icon name="right" size={18} className="text-ink-2" />

@@ -17,6 +17,8 @@ import { FormKantong } from './FormKantong'
 import { FormAset } from './FormAset'
 import { FormGaji } from './FormGaji'
 import { PengaturanNotifikasi } from './Notifikasi'
+import { ResetData } from './ResetData'
+import { FITUR_RESET_DATA } from '../../lib/fitur'
 
 const TEMA: { value: Tema; label: string }[] = [
   { value: 'terang', label: 'Terang' }, { value: 'gelap', label: 'Gelap' }, { value: 'sistem', label: 'Ikut HP' }
@@ -114,7 +116,11 @@ export function PengaturanPage() {
           <Segmented value={tema} onChange={setTema} options={TEMA} label="Tema" />
         </Section>
 
-        <Section title="Data & sinkron">
+        <Section
+          title="Data & sinkron"
+          lipat="kk_lipat_data"
+          ringkas={pending > 0 ? <span className="text-down">{pending} belum terkirim</span> : status === 'syncing' ? 'Menyinkron…' : `Tersinkron ${waktuSinkron(syncedAt)}`}
+        >
           <p className="text-[15px]">
             Sinkron terakhir <b className="font-semibold">{waktuSinkron(syncedAt)}</b>
             {pending > 0 && <>, <b className="font-semibold">{pending}</b> perubahan menunggu dikirim</>}
@@ -127,6 +133,7 @@ export function PengaturanPage() {
               Keluar
             </Button>
           </div>
+          {FITUR_RESET_DATA && <ResetData />}
         </Section>
         </div>
         </div>

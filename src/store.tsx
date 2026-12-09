@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import { lepasSaatLogout } from './lib/push'
-import { DB, Op, Row, TableName } from './types'
+import { DB, EMPTY_DB, Op, Row, TableName } from './types'
 
 type Status = 'idle' | 'syncing' | 'offline' | 'error'
 export type Tema = 'terang' | 'gelap' | 'sistem'
@@ -28,6 +28,8 @@ interface Store {
   updateHarga: () => Promise<string>
   login: (u: string, p: string) => Promise<void>
   logout: () => void
+  /** MASA UJI COBA: hapus semua data di server dan di HP ini, tetap login. */
+  resetSemua: () => Promise<number>
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -133,6 +135,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [sync]
   )
 
+  const resetSemua = useCallback(async () => {
+    // perubahan yang belum terkirim ikut dibuang supaya tidak terkirim lagi setelah reset
+    api.saveOutbox([])
+    setPending(0)
+    const { dihapus } = await api.resetData()
+    api.saveCache(EMPTY_DB)
+    setDb(EMPTY_DB)
+    ;['kk_mulai_selesai', 'kk_last_akun'].forEach(k => localStorage.removeItem(k))
+    await sync()
+    return dihapus
+  }, [sync])
+
   // sinkron saat dibuka, saat kembali ke aplikasi, dan saat online lagi
   useEffect(() => {
     if (!loggedIn) return
@@ -176,7 +190,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value: Store = {
     db, loggedIn, status, error, pending, syncedAt,
     tema, setTema, sembunyi, setSembunyi,
-    upsert, remove, commit, sync, updateHarga, login, logout
+    upsert, remove, commit, sync, updateHarga, login, logout, resetSemua
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

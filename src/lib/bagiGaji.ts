@@ -12,7 +12,7 @@ export interface Pos {
 /** Pembagian terakhir, disimpan di Pengaturan supaya bulan berikutnya tinggal pakai ulang (tersinkron ke dua HP). */
 export interface PolaBagi {
   bulan: string // periode gaji terakhir yang dibagi (YYYY-MM), mis. "2026-12" untuk gaji Desember yang cair 25 Nov
-  akun_id: string // rekening tempat gaji masuk
+  akun_id: string // dulu: rekening tempat gaji masuk; sekarang '' (gaji langsung ke kantong)
   gaji: number
   gaji_tx?: string // id transaksi gaji yang dibagi, supaya tidak ditawarkan lagi
   pos: Pos[]
@@ -61,38 +61,36 @@ export function gajiBelumDibagi(db: DB, t = today()): Transaksi | undefined {
     .sort((a, b) => (b.tanggal + b.dibuat).localeCompare(a.tanggal + a.dibuat))[0]
 }
 
+const kunciTujuan = (db: DB) => new Set(daftarTujuan(db).map(kunciPos))
+
 /**
- * Pola dari riwayat, dipakai bila belum pernah memakai "Bagi gaji": transfer keluar dari rekening gaji
- * (bagian yang belum dialokasikan) dalam 7 hari setelah gajian sebelumnya, dijumlah per tujuan.
- * Bila belum ada gaji sebelumnya, pakai semua transfer seperti itu di bulan kalender sebelum `ym`.
+ * Pola dari riwayat, bila belum pernah memakai "Bagi gaji": pemasukan gaji periode sebelumnya, dijumlah per kantong.
  */
-export function polaDariRiwayat(db: DB, akunId: string, ym: string, sebelum = today()): Pos[] {
-  const gajiLalu = db.Transaksi
-    .filter(t => isGaji(t) && t.akun_id === akunId && t.tanggal < sebelum && periodeDari(t.tanggal) < ym)
-    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))[0]
-  const dari = gajiLalu ? gajiLalu.tanggal : `${geserBulan(ym, -1)}-01`
-  const sampai = gajiLalu ? tambahHari(gajiLalu.tanggal, 7) : `${geserBulan(ym, -1)}-31`
+export function polaDariRiwayat(db: DB, ym: string): Pos[] {
+  const lalu = db.Transaksi.filter(t => isGaji(t) && periodeDari(t.tanggal) < ym)
+  if (!lalu.length) return []
+  const periode = lalu.reduce((m, t) => (periodeDari(t.tanggal) > m ? periodeDari(t.tanggal) : m), '')
   const m = new Map<string, Pos>()
-  for (const t of db.Transaksi) {
-    if (t.tipe !== 'transfer' || t.tanggal < dari || t.tanggal > sampai || t.akun_id !== akunId || t.kantong_id) continue
-    const k = kunciPos({ akun_id: t.ke_akun_id, kantong_id: t.ke_kantong_id })
-    const p = m.get(k) ?? { akun_id: t.ke_akun_id, kantong_id: t.ke_kantong_id, nominal: 0 }
+  for (const t of lalu) {
+    if (periodeDari(t.tanggal) !== periode) continue
+    const k = kunciPos(t)
+    const p = m.get(k) ?? { akun_id: t.akun_id, kantong_id: t.kantong_id, nominal: 0 }
     p.nominal += t.nominal
     m.set(k, p)
   }
   return [...m.values()]
 }
 
-/** Pos awal untuk bulan `ym`: pola terakhir, atau riwayat bulan lalu, atau semua kantong rekening gaji dengan 0. */
-export function posAwal(db: DB, akunId: string, ym: string): { pos: Pos[]; sumber: 'pola' | 'riwayat' | 'kosong'; gajiLalu: number } {
+/** Pos awal untuk periode `ym`: pembagian terakhir, atau gaji periode lalu per kantong, atau kosong (dipilih sendiri). */
+export function posAwal(db: DB, ym: string): { pos: Pos[]; sumber: 'pola' | 'riwayat' | 'kosong'; gajiLalu: number } {
+  const sah = kunciTujuan(db)
+  const valid = (p: Pos) => sah.has(kunciPos(p))
   const pola = bacaPola(db)
-  const aktif = (p: Pos) =>
-    db.Akun.some(a => a.id === p.akun_id && a.aktif) && (!p.kantong_id || db.Kantong.some(k => k.id === p.kantong_id && k.aktif))
-  if (pola && pola.pos.length) return { pos: pola.pos.filter(aktif), sumber: 'pola', gajiLalu: pola.gaji }
-  const riwayat = polaDariRiwayat(db, akunId, ym).filter(aktif)
-  if (riwayat.length) return { pos: riwayat, sumber: 'riwayat', gajiLalu: 0 }
-  const kantong = db.Kantong.filter(k => k.akun_id === akunId && k.aktif).sort((a, b) => a.urutan - b.urutan)
-  return { pos: kantong.map(k => ({ akun_id: akunId, kantong_id: k.id, nominal: 0 })), sumber: 'kosong', gajiLalu: 0 }
+  const dariPola = pola?.pos.filter(valid) ?? []
+  if (dariPola.length) return { pos: dariPola, sumber: 'pola', gajiLalu: pola!.gaji }
+  const riwayat = polaDariRiwayat(db, ym).filter(valid)
+  if (riwayat.length) return { pos: riwayat, sumber: 'riwayat', gajiLalu: riwayat.reduce((s, p) => s + p.nominal, 0) }
+  return { pos: [], sumber: 'kosong', gajiLalu: 0 }
 }
 
 /** Skala semua pos ke gaji baru, dibulatkan ke ribuan; selisih pembulatan masuk ke pos terbesar. */
@@ -109,13 +107,17 @@ export function sesuaikanProporsional(pos: Pos[], gajiLama: number, gajiBaru: nu
   return hasil
 }
 
-/** Semua tujuan yang bisa dipilih: kantong aktif + rekening aktif, kecuali bagian bebas rekening gaji sendiri. */
-export function daftarTujuan(db: DB, akunGaji: string) {
-  const out: { akun_id: string; kantong_id: string; label: string }[] = []
+/**
+ * Tujuan gaji: kantong aktif; rekening tanpa kantong sama sekali (mis. Cash) jadi tujuan sendiri.
+ * Rekening yang punya kantong tidak bisa dituju langsung, supaya saldonya tetap = jumlah kantongnya.
+ */
+export function daftarTujuan(db: DB) {
+  const out: { akun_id: string; kantong_id: string; nama: string; akun: string }[] = []
   for (const a of [...db.Akun].filter(a => a.aktif).sort((x, y) => x.urutan - y.urutan)) {
-    if (a.id !== akunGaji) out.push({ akun_id: a.id, kantong_id: '', label: a.nama })
-    for (const k of db.Kantong.filter(k => k.akun_id === a.id && k.aktif).sort((x, y) => x.urutan - y.urutan)) {
-      out.push({ akun_id: a.id, kantong_id: k.id, label: `${k.nama} · ${a.nama}` })
+    const kantong = db.Kantong.filter(k => k.akun_id === a.id)
+    if (!kantong.length) out.push({ akun_id: a.id, kantong_id: '', nama: a.nama, akun: '' })
+    for (const k of kantong.filter(k => k.aktif).sort((x, y) => x.urutan - y.urutan)) {
+      out.push({ akun_id: a.id, kantong_id: k.id, nama: k.nama, akun: a.nama })
     }
   }
   return out
@@ -124,34 +126,28 @@ export function daftarTujuan(db: DB, akunGaji: string) {
 export const samaPos = (a: { akun_id: string; kantong_id: string }, b: { akun_id: string; kantong_id: string }) => kunciPos(a) === kunciPos(b)
 
 /**
- * Operasi untuk satu kali "Bagi gaji": (opsional) pemasukan gaji, transfer ke tiap pos, dan simpan pola.
- * Semua dikirim dalam satu `commit`.
+ * Operasi untuk satu kali "Bagi gaji": gaji dicatat sebagai pemasukan langsung ke tiap kantong (jumlahnya = gaji),
+ * gaji yang sebelumnya dicatat utuh di satu rekening (`gajiTxId`) diganti, lalu pola disimpan. Satu `commit`.
  */
 export function opsBagiGaji(input: {
   ym: string // periode gaji
   tanggal: string
-  akunGaji: string
   gaji: number
-  /** id transaksi gaji yang sudah dicatat; kosong = catat gaji baru sekarang */
+  /** id transaksi gaji utuh yang sudah dicatat; dipecah ke kantong (yang lama dihapus) */
   gajiTxId?: string
   pos: Pos[]
 }): Op[] {
   const dibuat = new Date().toISOString()
-  const catatan = `Bagi gaji ${namaBulan(input.ym)}`
-  const tx = (t: Partial<Transaksi>): Transaksi => ({
-    id: uid(), tanggal: input.tanggal, tipe: 'transfer', nominal: 0, akun_id: input.akunGaji, kantong_id: '',
-    ke_akun_id: '', ke_kantong_id: '', kategori: '', catatan, oleh: '', dibuat, ...t
-  })
-  const rows: Transaksi[] = []
-  const gajiBaru = input.gajiTxId ? null : tx({ tipe: 'masuk', nominal: input.gaji, kategori: KATEGORI_GAJI, catatan: `Gaji ${namaBulan(input.ym)}` })
-  if (gajiBaru) rows.push(gajiBaru)
-  for (const p of input.pos) {
-    if (p.nominal > 0) rows.push(tx({ nominal: p.nominal, ke_akun_id: p.akun_id, ke_kantong_id: p.kantong_id }))
-  }
+  const catatan = `Gaji ${namaBulan(input.ym)}`
+  const rows: Transaksi[] = input.pos.filter(p => p.nominal > 0).map(p => ({
+    id: uid(), tanggal: input.tanggal, tipe: 'masuk', nominal: p.nominal, akun_id: p.akun_id, kantong_id: p.kantong_id,
+    ke_akun_id: '', ke_kantong_id: '', kategori: KATEGORI_GAJI, catatan, oleh: '', dibuat
+  }))
   const pola: PolaBagi = {
-    bulan: input.ym, akun_id: input.akunGaji, gaji: input.gaji, gaji_tx: input.gajiTxId ?? gajiBaru?.id, pos: input.pos.filter(p => p.nominal > 0)
+    bulan: input.ym, akun_id: '', gaji: input.gaji, gaji_tx: rows[0]?.id, pos: input.pos.filter(p => p.nominal > 0)
   }
   return [
+    ...(input.gajiTxId ? [{ op: 'delete' as const, table: 'Transaksi' as const, id: input.gajiTxId }] : []),
     ...rows.map(row => ({ op: 'upsert' as const, table: 'Transaksi' as const, row: row as unknown as { id: string } & Record<string, unknown> })),
     { op: 'upsert', table: 'Pengaturan', row: { id: KUNCI_POLA, nilai: JSON.stringify(pola) } }
   ]

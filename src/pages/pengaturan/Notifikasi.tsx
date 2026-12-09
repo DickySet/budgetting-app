@@ -48,7 +48,7 @@ export function PengaturanNotifikasi() {
   }
 
   return (
-    <Section title="Notifikasi">
+    <Section title="Notifikasi" lipat="kk_lipat_notif" ringkas={status && (aktif ? <span className="text-up">Aktif</span> : 'Mati')}>
       <p className="mb-2 text-[14px] text-ink-2">Muncul saat HP lain mencatat pemasukan atau pengeluaran, dan saat pengeluaran perlu diperhatikan.</p>
       <Card className="py-3.5">
         <Switch

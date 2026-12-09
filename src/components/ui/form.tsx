@@ -21,8 +21,14 @@ export function Field({ label, hint, children, as = 'label', className }: { labe
   )
 }
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, className)} {...rest} />
+/**
+ * Fokus otomatis hanya di perangkat dengan mouse/trackpad. Di HP, keyboard yang langsung muncul
+ * mendorong lembar form ke atas; biar keyboard baru muncul saat isian diketuk.
+ */
+const bolehFokusOtomatis = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
+
+export function Input({ className, autoFocus, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(control, className)} autoFocus={autoFocus && bolehFokusOtomatis()} {...rest} />
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -80,7 +86,7 @@ export function NominalInput({
       <input
         inputMode="decimal"
         placeholder="0"
-        autoFocus={autoFocus}
+        autoFocus={autoFocus && bolehFokusOtomatis()}
         value={text}
         className={
           big

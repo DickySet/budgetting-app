@@ -110,6 +110,7 @@ function doPost(e) {
       case 'hapusPerangkat': return json({ ok: true, data: hapusPerangkat(req.data || {}) });
       case 'tesNotif': return json({ ok: true, data: tesNotif(req.data || {}) });
       case 'updateHarga': return json({ ok: true, data: updateHarga() });
+      case 'resetData': return json({ ok: true, data: resetData() }); // MASA UJI COBA: hapus baris ini setelah stabil
       default: throw new Error('Aksi tidak dikenal: ' + req.action);
     }
   } catch (err) {
@@ -209,6 +210,27 @@ function toRow(name, obj) {
  * ops: [{op:'upsert', table, row} | {op:'delete', table, id}] — idempoten, aman diulang.
  * `perangkat` = id HP pengirim, supaya HP itu tidak dikirimi notifikasi atas catatannya sendiri.
  */
+/**
+ * MASA UJI COBA: kosongkan semua tabel data (judul kolom tetap). Daftar HP untuk notifikasi (Perangkat) tidak ikut.
+ * Hapus fungsi ini dan case 'resetData' di doPost setelah aplikasi stabil.
+ */
+function resetData() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var dihapus = 0;
+    Object.keys(SCHEMA).forEach(function (name) {
+      if (PRIVAT.indexOf(name) >= 0) return;
+      var sh = sheet(name);
+      var n = sh.getLastRow() - 1;
+      if (n > 0) { sh.deleteRows(2, n); dihapus += n; }
+    });
+    return { dihapus: dihapus };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function batch(ops, perangkat) {
   ops.forEach(function (o) {
     if (PRIVAT.indexOf(o.table) >= 0) throw new Error('Tabel ' + o.table + ' tidak bisa diubah lewat batch');
@@ -316,8 +338,21 @@ function tesNotif(d) {
 }
 
 /** Notifikasi untuk transaksi baru + peringatan pengeluaran. Mengembalikan jumlah notifikasi terkirim. */
+/** Gaji yang dibagi langsung ke beberapa kantong (catatan sama) dijadikan satu notifikasi. */
+function gabungGaji_(tx) {
+  var out = [], grup = {};
+  tx.forEach(function (t) {
+    if (t.tipe !== 'masuk' || !/gaji/i.test(t.kategori) || !t.catatan) return out.push(t);
+    var k = t.tanggal + '|' + t.catatan;
+    if (!grup[k]) { grup[k] = { id: t.id, tipe: 'masuk', tanggal: t.tanggal, nominal: 0, kategori: t.kategori, catatan: t.catatan, akun_id: '', kantong_id: '', _ke: 0, _asli: t }; out.push(grup[k]); }
+    grup[k].nominal += Number(t.nominal);
+    grup[k]._ke++;
+  });
+  return out.map(function (g) { return g._ke === 1 ? g._asli : g; });
+}
+
 function notifTransaksiBaru(rows, pengirimId) {
-  var tx = rows.filter(function (t) { return t.tipe === 'masuk' || t.tipe === 'keluar'; });
+  var tx = gabungGaji_(rows.filter(function (t) { return t.tipe === 'masuk' || t.tipe === 'keluar'; }));
   if (!tx.length) return 0;
   var hp = readTable('Perangkat');
   if (!hp.length) return 0;
@@ -333,7 +368,7 @@ function notifTransaksiBaru(rows, pengirimId) {
   function ke(list, payload) { list.forEach(function (p) { pesan.push({ p: p, payload: payload }); }); }
   function besar(t) { return t.tipe === 'keluar' && batas > 0 && Number(t.nominal) >= batas; }
   function detail(t) {
-    var tempat = (nama[t.akun_id] || '') + (t.kantong_id && nama[t.kantong_id] ? ' › ' + nama[t.kantong_id] : '');
+    var tempat = t._ke ? 'dibagi ke ' + t._ke + ' kantong' : (nama[t.akun_id] || '') + (t.kantong_id && nama[t.kantong_id] ? ' › ' + nama[t.kantong_id] : '');
     return [t.kategori || 'Tanpa kategori', tempat].filter(String).join(' · ') + (t.catatan ? ' — ' + t.catatan : '') + dari;
   }
   function judul(t) { return (t.tipe === 'masuk' ? 'Pemasukan ' : besar(t) ? 'Pengeluaran besar ' : 'Pengeluaran ') + rupiah(t.nominal); }
