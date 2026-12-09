@@ -1,0 +1,742 @@
+[
+ {
+  "op": "upsert",
+  "table": "Pengaturan",
+  "row": {
+   "id": "anggota",
+   "nilai": "Dicky,Harlina"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_bca_h",
+   "nama": "BCA",
+   "tipe": "bank",
+   "pemilik": "Harlina",
+   "saldo_awal": 1900000,
+   "urutan": 1,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_sea_h",
+   "nama": "Seabank",
+   "tipe": "bank",
+   "pemilik": "Harlina",
+   "saldo_awal": 3000000,
+   "urutan": 2,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_ew_h",
+   "nama": "E-Wallet",
+   "tipe": "ewallet",
+   "pemilik": "Harlina",
+   "saldo_awal": 850000,
+   "urutan": 3,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_bca_d",
+   "nama": "BCA",
+   "tipe": "bank",
+   "pemilik": "Dicky",
+   "saldo_awal": 4500000,
+   "urutan": 4,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_sea_d",
+   "nama": "Seabank",
+   "tipe": "bank",
+   "pemilik": "Dicky",
+   "saldo_awal": 12000000,
+   "urutan": 5,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_jago_d",
+   "nama": "Bank Jago",
+   "tipe": "bank",
+   "pemilik": "Dicky",
+   "saldo_awal": 6000000,
+   "urutan": 6,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Akun",
+  "row": {
+   "id": "a_cash_d",
+   "nama": "Cash",
+   "tipe": "cash",
+   "pemilik": "Dicky",
+   "saldo_awal": 400000,
+   "urutan": 7,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_kucing",
+   "akun_id": "a_sea_h",
+   "nama": "Kucing",
+   "saldo_awal": 200000,
+   "target": 0,
+   "urutan": 1,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_token",
+   "akun_id": "a_sea_h",
+   "nama": "Token",
+   "saldo_awal": 300000,
+   "target": 0,
+   "urutan": 2,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_nikah_h",
+   "akun_id": "a_sea_h",
+   "nama": "Tabungan Nikah",
+   "saldo_awal": 2000000,
+   "target": 10000000,
+   "urutan": 3,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_nikah_d",
+   "akun_id": "a_sea_d",
+   "nama": "Tabungan Nikah",
+   "saldo_awal": 6000000,
+   "target": 20000000,
+   "urutan": 4,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_laptop",
+   "akun_id": "a_sea_d",
+   "nama": "Laptop / Elektronik",
+   "saldo_awal": 2500000,
+   "target": 15000000,
+   "urutan": 5,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_main",
+   "akun_id": "a_sea_d",
+   "nama": "Budget Main",
+   "saldo_awal": 300000,
+   "target": 0,
+   "urutan": 6,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_oto",
+   "akun_id": "a_sea_d",
+   "nama": "Otomotif",
+   "saldo_awal": 400000,
+   "target": 0,
+   "urutan": 7,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Kantong",
+  "row": {
+   "id": "k_buffer",
+   "akun_id": "a_jago_d",
+   "nama": "Buffer UHR",
+   "saldo_awal": 1500000,
+   "target": 5000000,
+   "urutan": 8,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Aset",
+  "row": {
+   "id": "s_antam",
+   "nama": "Emas Antam",
+   "jenis": "emas",
+   "kode": "",
+   "pemilik": "Dicky",
+   "sumber_harga": "auto",
+   "faktor": 1.0,
+   "return_tahunan": 0,
+   "urutan": 1,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Aset",
+  "row": {
+   "id": "s_tring",
+   "nama": "Emas Tring (Pegadaian)",
+   "jenis": "emas",
+   "kode": "",
+   "pemilik": "Dicky",
+   "sumber_harga": "auto",
+   "faktor": 0.98,
+   "return_tahunan": 0,
+   "urutan": 2,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Aset",
+  "row": {
+   "id": "s_bbca",
+   "nama": "BBCA",
+   "jenis": "saham",
+   "kode": "BBCA",
+   "pemilik": "Dicky",
+   "sumber_harga": "auto",
+   "faktor": 1,
+   "return_tahunan": 0,
+   "urutan": 3,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Aset",
+  "row": {
+   "id": "s_rdpu",
+   "nama": "Reksadana Pasar Uang",
+   "jenis": "reksadana",
+   "kode": "",
+   "pemilik": "Dicky",
+   "sumber_harga": "manual",
+   "faktor": 1,
+   "return_tahunan": 4.5,
+   "urutan": 4,
+   "aktif": true
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m1",
+   "tanggal": "2026-06-15",
+   "aset_id": "s_antam",
+   "tipe": "beli",
+   "jumlah": 10,
+   "nominal": 19800000,
+   "akun_id": "",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-06-15T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m2",
+   "tanggal": "2026-09-10",
+   "aset_id": "s_antam",
+   "tipe": "beli",
+   "jumlah": 5,
+   "nominal": 10600000,
+   "akun_id": "a_sea_d",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-09-10T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m3",
+   "tanggal": "2026-07-01",
+   "aset_id": "s_tring",
+   "tipe": "beli",
+   "jumlah": 10,
+   "nominal": 20500000,
+   "akun_id": "",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-07-01T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m4",
+   "tanggal": "2026-06-20",
+   "aset_id": "s_bbca",
+   "tipe": "beli",
+   "jumlah": 20,
+   "nominal": 13400000,
+   "akun_id": "",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-06-20T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m5",
+   "tanggal": "2026-10-05",
+   "aset_id": "s_bbca",
+   "tipe": "beli",
+   "jumlah": 10,
+   "nominal": 6100000,
+   "akun_id": "a_bca_d",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-10-05T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "MutasiAset",
+  "row": {
+   "id": "m6",
+   "tanggal": "2026-06-01",
+   "aset_id": "s_rdpu",
+   "tipe": "beli",
+   "jumlah": 5000,
+   "nominal": 9000000,
+   "akun_id": "",
+   "kantong_id": "",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-06-01T10:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-06-30_s_antam",
+   "tanggal": "2026-06-30",
+   "aset_id": "s_antam",
+   "harga": 2010000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-06-30_s_tring",
+   "tanggal": "2026-06-30",
+   "aset_id": "s_tring",
+   "harga": 1969800,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-07-31_s_antam",
+   "tanggal": "2026-07-31",
+   "aset_id": "s_antam",
+   "harga": 2060000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-07-31_s_tring",
+   "tanggal": "2026-07-31",
+   "aset_id": "s_tring",
+   "harga": 2018800,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-08-31_s_antam",
+   "tanggal": "2026-08-31",
+   "aset_id": "s_antam",
+   "harga": 2110000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-08-31_s_tring",
+   "tanggal": "2026-08-31",
+   "aset_id": "s_tring",
+   "harga": 2067800,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-09-30_s_antam",
+   "tanggal": "2026-09-30",
+   "aset_id": "s_antam",
+   "harga": 2150000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-09-30_s_tring",
+   "tanggal": "2026-09-30",
+   "aset_id": "s_tring",
+   "harga": 2107000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-10-31_s_antam",
+   "tanggal": "2026-10-31",
+   "aset_id": "s_antam",
+   "harga": 2190000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-10-31_s_tring",
+   "tanggal": "2026-10-31",
+   "aset_id": "s_tring",
+   "harga": 2146200,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-11-30_s_antam",
+   "tanggal": "2026-11-30",
+   "aset_id": "s_antam",
+   "harga": 2215000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-11-30_s_tring",
+   "tanggal": "2026-11-30",
+   "aset_id": "s_tring",
+   "harga": 2170700,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-06-30_s_bbca",
+   "tanggal": "2026-06-30",
+   "aset_id": "s_bbca",
+   "harga": 6650,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-07-31_s_bbca",
+   "tanggal": "2026-07-31",
+   "aset_id": "s_bbca",
+   "harga": 6500,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-08-31_s_bbca",
+   "tanggal": "2026-08-31",
+   "aset_id": "s_bbca",
+   "harga": 6300,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-09-30_s_bbca",
+   "tanggal": "2026-09-30",
+   "aset_id": "s_bbca",
+   "harga": 6150,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-10-31_s_bbca",
+   "tanggal": "2026-10-31",
+   "aset_id": "s_bbca",
+   "harga": 6000,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-11-30_s_bbca",
+   "tanggal": "2026-11-30",
+   "aset_id": "s_bbca",
+   "harga": 6100,
+   "sumber": "auto"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Harga",
+  "row": {
+   "id": "2026-11-15_s_rdpu",
+   "tanggal": "2026-11-15",
+   "aset_id": "s_rdpu",
+   "harga": 1840.5,
+   "sumber": "manual"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t1",
+   "tanggal": "2026-11-25",
+   "tipe": "masuk",
+   "nominal": 6250000,
+   "akun_id": "a_bca_d",
+   "kantong_id": "",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Gaji",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-11-25T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t2",
+   "tanggal": "2026-11-26",
+   "tipe": "transfer",
+   "nominal": 3000000,
+   "akun_id": "a_bca_d",
+   "kantong_id": "",
+   "ke_akun_id": "a_sea_d",
+   "ke_kantong_id": "k_nikah_d",
+   "kategori": "",
+   "catatan": "nabung nikah",
+   "oleh": "Dicky",
+   "dibuat": "2026-11-26T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t3",
+   "tanggal": "2026-12-01",
+   "tipe": "keluar",
+   "nominal": 900000,
+   "akun_id": "a_bca_d",
+   "kantong_id": "",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Kos",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-12-01T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t4",
+   "tanggal": "2026-12-02",
+   "tipe": "keluar",
+   "nominal": 35000,
+   "akun_id": "a_cash_d",
+   "kantong_id": "",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Bensin",
+   "catatan": "",
+   "oleh": "Dicky",
+   "dibuat": "2026-12-02T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t5",
+   "tanggal": "2026-12-03",
+   "tipe": "masuk",
+   "nominal": 2784600,
+   "akun_id": "a_bca_h",
+   "kantong_id": "",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Gaji",
+   "catatan": "",
+   "oleh": "Harlina",
+   "dibuat": "2026-12-03T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t6",
+   "tanggal": "2026-12-04",
+   "tipe": "keluar",
+   "nominal": 170000,
+   "akun_id": "a_bca_h",
+   "kantong_id": "",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Gym",
+   "catatan": "",
+   "oleh": "Harlina",
+   "dibuat": "2026-12-04T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t7",
+   "tanggal": "2026-12-05",
+   "tipe": "keluar",
+   "nominal": 105000,
+   "akun_id": "a_sea_h",
+   "kantong_id": "k_token",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Token listrik",
+   "catatan": "",
+   "oleh": "Harlina",
+   "dibuat": "2026-12-05T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t8",
+   "tanggal": "2026-12-06",
+   "tipe": "keluar",
+   "nominal": 250000,
+   "akun_id": "a_sea_d",
+   "kantong_id": "k_main",
+   "ke_akun_id": "",
+   "ke_kantong_id": "",
+   "kategori": "Main",
+   "catatan": "badminton",
+   "oleh": "Dicky",
+   "dibuat": "2026-12-06T09:00:00Z"
+  }
+ },
+ {
+  "op": "upsert",
+  "table": "Transaksi",
+  "row": {
+   "id": "t9",
+   "tanggal": "2026-12-07",
+   "tipe": "transfer",
+   "nominal": 100000,
+   "akun_id": "a_bca_d",
+   "kantong_id": "",
+   "ke_akun_id": "a_cash_d",
+   "ke_kantong_id": "",
+   "kategori": "",
+   "catatan": "tarik tunai",
+   "oleh": "Dicky",
+   "dibuat": "2026-12-07T09:00:00Z"
+  }
+ }
+]

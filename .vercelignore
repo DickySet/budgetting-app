@@ -1,0 +1,9 @@
+# Tidak ikut di-upload ke Vercel
+node_modules
+dist
+dev-dist
+dev
+.env
+.env.local
+*.local
+tsconfig.tsbuildinfo

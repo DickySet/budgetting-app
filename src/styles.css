@@ -1,0 +1,162 @@
+/* VOICE work: alat uang keluarga, hangat dan tenang, terasa seperti aplikasi bank di HP
+   IDEA dompet kulit: blok atas coklat tua bergradasi seperti kulit, lembaran krem berisi catatan di atasnya
+   PICTURE saldo besar krem di atas coklat; grafik muncul hanya saat diminta
+   COLOUR coklat espresso→kakao (blok & tombol utama), krem (latar), putih (kartu), hitam hangat (tinta)
+   TYPE Space Grotesk (angka & judul) + Inter (teks)
+   LAYOUT HP: kolom 440px, blok coklat di atas, lembaran krem bersudut, tab bar bawah.
+          Laptop (≥1024px): sidebar coklat + laporan bulanan bergaya dasbor eksekutif di atas krem. */
+
+@import 'tailwindcss';
+
+/* Semua warna lewat variabel supaya bisa ditukar per tema dan per area (blok coklat vs lembaran krem). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-zone: var(--zone);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-modal: var(--modal);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --container-app: 440px;
+  --radius-sheet: 28px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg: #faf6ef;          /* krem */
+    --surface: #ffffff;     /* putih: kartu & ubin */
+    --zone: #f0e7d9;        /* krem tua: chip, input, lingkaran ikon */
+    --ink: #1b130e;         /* hitam hangat */
+    --ink-2: #7b6a5c;
+    --rule: #e7dccb;
+    --rule-strong: #cbb9a2;
+    --brand: #5c3620;       /* coklat */
+    --on-brand: #fff8ee;
+    --accent: #c8955c;      /* karamel */
+    --up: #2f7d4a;
+    --down: #b4232c;
+    --modal: #1b130e;
+    --series-1: #8a4a1f;    /* grafik: seri 1 (lolos validator palet, terang) */
+    --series-2: #d9a05b;    /* grafik: seri 2 */
+    --strip: #24150d;       /* warna header = awal gradasi blok atas */
+    --frame: #e6dac8;       /* latar di luar kolom aplikasi (desktop) */
+    --grad-hero: radial-gradient(85% 60% at 92% 88%, rgb(200 149 92 / .42) 0%, transparent 70%),
+      linear-gradient(180deg, #24150d 0%, #3b2315 55%, #5e3a24 100%);
+    --grad-brand: linear-gradient(160deg, #7a4a2c 0%, #4e2d1a 100%);
+    /* kartu angka yang disorot: espresso diagonal dengan pendar karamel */
+    --grad-card: radial-gradient(120% 90% at 100% 0%, rgb(200 149 92 / .45) 0%, transparent 55%),
+      linear-gradient(150deg, #4a2b19 0%, #24150d 100%);
+    --shadow-card: 0 1px 0 rgb(36 21 13 / .04), 0 10px 28px -14px rgb(36 21 13 / .28);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #15100c;
+    --surface: #1e1611;
+    --zone: #2a1f17;
+    --ink: #f6ede1;
+    --ink-2: #a8978a;
+    --rule: #30241b;
+    --rule-strong: #4a3a2d;
+    --brand: #d4a574;
+    --on-brand: #1b130e;
+    --accent: #e0b07a;
+    --up: #5cc48a;
+    --down: #ff7b86;
+    --modal: #f6ede1;
+    --series-1: #9c5628;
+    --series-2: #c98d45;
+    --strip: #140c08;
+    --frame: #0b0806;
+    --grad-hero: radial-gradient(85% 60% at 92% 88%, rgb(200 149 92 / .25) 0%, transparent 70%),
+      linear-gradient(180deg, #140c08 0%, #24160e 55%, #3a2416 100%);
+    --grad-brand: linear-gradient(160deg, #e2b886 0%, #b98653 100%);
+    --grad-card: radial-gradient(120% 90% at 100% 0%, rgb(200 149 92 / .3) 0%, transparent 55%),
+      linear-gradient(150deg, #3a2416 0%, #1a110b 100%);
+    --shadow-card: 0 1px 0 rgb(0 0 0 / .2), 0 10px 28px -14px rgb(0 0 0 / .6);
+  }
+
+  html {
+    background: var(--strip);
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    background: var(--strip);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (min-width: 520px) {
+    body { background: var(--frame); }
+  }
+  @media (min-width: 1024px) {
+    html, body { background: var(--bg); }
+  }
+  button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type='search']::-webkit-search-cancel-button { display: none; }
+}
+
+/* Area berwarna coklat: semua komponen di dalamnya otomatis berganti ke tinta krem.
+   Dibuat sebagai utility supaya bisa dipakai bersyarat, mis. `max-lg:on-brand` (hanya di HP). */
+@utility on-brand {
+  --bg: var(--strip);
+  --surface: rgb(255 248 238 / .1);
+  --zone: rgb(255 248 238 / .13);
+  --ink: #fff8ee;
+  --ink-2: rgb(255 248 238 / .72);
+  --rule: rgb(255 248 238 / .18);
+  --rule-strong: rgb(255 248 238 / .5);
+  --brand: #fff8ee;
+  --on-brand: #2b1a11;
+  --modal: rgb(255 248 238 / .85);
+  --up: #a8e6bd;
+  --down: #ffc2c7;
+  --grad-brand: linear-gradient(160deg, #fffaf2 0%, #f0dcc0 100%);
+  color: var(--ink);
+}
+@utility hero-bg { background: var(--grad-hero); }
+@utility card-grad { background: var(--grad-card); }
+@utility shadow-card { box-shadow: var(--shadow-card); }
+/* arsiran diagonal (tekstur grafik & sisa progres), warnanya ikut `color` */
+@utility hatch { background-image: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 6px); }
+.bg-brand-grad { background: var(--grad-brand); }
+
+/* Area terang di dalam blok coklat (mis. tooltip grafik). */
+.on-surface {
+  --bg: #ffffff;
+  --ink: #1b130e;
+  --ink-2: #7b6a5c;
+  --brand: #5c3620;
+  --modal: #1b130e;
+  color: var(--ink);
+}
+
+/* Mode "sembunyikan saldo" */
+.amt { transition: filter .25s ease; }
+:root[data-hide='1'] .amt { filter: blur(9px); }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+@media print {
+  body { background: #fff; }
+}
