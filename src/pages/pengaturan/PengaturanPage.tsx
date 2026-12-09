@@ -138,7 +138,7 @@ export function PengaturanPage() {
 
         <TentangAplikasi />
 
-        {FITUR_RESET_DATA && <Section title="Mode dev"><ResetData /></Section>}
+        {FITUR_RESET_DATA && <Section title="Masa uji coba"><ResetData /></Section>}
         </div>
         </div>
       </Body>

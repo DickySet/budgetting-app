@@ -16,7 +16,7 @@ export function ResetData() {
   return (
     <div className="rounded-2xl border border-dashed border-down/40 p-3.5">
       <div className="flex items-center gap-2 text-[13px] font-semibold tracking-wide text-down uppercase">
-        <Icon name="shield" size={14} />Khusus mode dev
+        <Icon name="shield" size={14} />Khusus masa uji coba
       </div>
       <p className="mt-1 mb-3 text-[14px] text-ink-2">Hapus semua data di Google Sheet & HP ini untuk mulai dari nol. Login tetap.</p>
       <Button variant="danger" icon="x" onClick={() => setBuka(true)}>Reset semua data</Button>
