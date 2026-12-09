@@ -14,7 +14,7 @@ const LABEL: Partial<Record<TableName, string>> = {
 export function ResetData() {
   const [buka, setBuka] = useState(false)
   return (
-    <div className="mt-4 rounded-2xl border border-dashed border-down/40 p-3.5">
+    <div className="rounded-2xl border border-dashed border-down/40 p-3.5">
       <div className="flex items-center gap-2 text-[13px] font-semibold tracking-wide text-down uppercase">
         <Icon name="shield" size={14} />Khusus mode dev
       </div>

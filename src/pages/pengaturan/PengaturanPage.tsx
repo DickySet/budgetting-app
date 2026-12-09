@@ -133,8 +133,9 @@ export function PengaturanPage() {
               Keluar
             </Button>
           </div>
-          {FITUR_RESET_DATA && <ResetData />}
         </Section>
+
+        {FITUR_RESET_DATA && <Section title="Mode dev"><ResetData /></Section>}
         </div>
         </div>
       </Body>
