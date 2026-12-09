@@ -4,7 +4,7 @@ import { SATUAN, type Aset, type JenisAset, type MutasiAset, type Op } from '../
 import { hitungPosisi } from '../../calc'
 import { parseDecimal, today, uid } from '../../format'
 import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
-import { JENIS, KARAT, OPSI_BENTUK_EMAS, URUTAN_JENIS, bentukEmas, kodeEmas, type BentukEmas } from '../investasi/jenis'
+import { JENIS, KARAT, OPSI_BENTUK_EMAS, PATOKAN_EMAS, URUTAN_JENIS, bentukEmas, kodeEmas, type BentukEmas } from '../investasi/jenis'
 import { ambilHarga } from '../../lib/hargaOtomatis'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
@@ -62,9 +62,9 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
   const jumlahBerubah = !baru && jumlahText.trim() !== '' && Math.abs(jumlah - jumlahLama) >= 1e-9
 
   const simpan = () => {
-    // emas: Tring memakai faktor hasil kalibrasi ke harga aplikasinya; logam mulia & perhiasan = kadar ÷ 24 (nilai emas murni)
+    // emas: Antam/Tring memakai faktor hasil penyamaan ke harganya (dipertahankan selama bentuknya sama); perhiasan = kadar ÷ 24
     const faktor = !emas ? a.faktor || 1
-      : bentuk === 'tring' ? (!baru && emasAwal.bentuk === 'tring' ? aset.faktor || 1 : 1)
+      : PATOKAN_EMAS[bentuk] ? (!baru && emasAwal.bentuk === bentuk ? aset.faktor || 1 : 1)
         : Math.round((karat / 24) * 10000) / 10000
     const kode = emas ? kodeEmas(bentuk, karat) : a.kode.trim().toUpperCase()
     const row: Aset = { ...a, nama, kode, sumber_harga, faktor }
@@ -127,9 +127,9 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
       )}
       {emas && a.sumber_harga === 'auto' && (
         <p className="-mt-1.5 mb-3.5 rounded-2xl bg-zone px-3.5 py-2.5 text-[13px] text-ink-2">
-          {bentuk === 'tring'
-            ? 'Harga mengikuti aplikasi Tring. Setelah disimpan, buka aset ini → Input harga → isi harga per gram di aplikasi Tring sekali; selanjutnya ikut naik-turun tiap hari.'
-            : `Dinilai dari kandungan emas murninya: gram × ${bentuk === 'perhiasan' ? `${karat}K (${Math.round((karat / 24) * 1000) / 10}%)` : '24K'} × harga emas murni hari ini, sama untuk toko mana pun. Harga jual sebenarnya tercatat saat kamu Jual.`}
+          {PATOKAN_EMAS[bentuk]
+            ? `Harga mengikuti ${PATOKAN_EMAS[bentuk]!.nama}. Setelah disimpan, buka aset ini → “Samakan dengan ${PATOKAN_EMAS[bentuk]!.nama}” → isi ${PATOKAN_EMAS[bentuk]!.petunjuk} sekali; selanjutnya ikut naik-turun tiap hari.`
+            : `Dinilai dari kandungan emas murninya: gram × ${karat}K (${Math.round((karat / 24) * 1000) / 10}%) × harga emas murni hari ini, sama untuk toko mana pun. Harga jual sebenarnya tercatat saat kamu Jual.`}
         </p>
       )}
       {a.sumber_harga === 'manual' && (

@@ -18,9 +18,10 @@ export const LABEL_HARGA: Record<Posisi['hargaJenis'], string> = {
 
 // ---------------------------------------------------------------- bentuk emas
 /**
- * Logam mulia & perhiasan dinilai dari kandungan emas murninya (gram × kadar × harga emas murni hari ini),
- * sama untuk toko mana pun. Tring mengikuti harga di aplikasinya (faktor dikalibrasi lewat "Input harga").
- * Disimpan di kolom `kode`: 'LM', 'TRING', atau kadar perhiasan mis. '18K'. Faktor = kadar ÷ 24.
+ * Logam mulia mengikuti harga buyback Antam, Tring mengikuti harga di aplikasinya: faktornya disamakan sekali
+ * lewat "Input harga", lalu ikut naik-turun harian bersama harga emas dunia (situs Antam menolak akses otomatis).
+ * Perhiasan dinilai dari kandungan emas murninya: faktor = kadar ÷ 24, sama untuk toko mana pun.
+ * Disimpan di kolom `kode`: 'LM', 'TRING', atau kadar perhiasan mis. '18K'.
  */
 export type BentukEmas = 'lm' | 'tring' | 'perhiasan'
 export const KARAT = [24, 22, 18, 17, 16, 8] as const
@@ -36,6 +37,13 @@ export function bentukEmas(a: Pick<Aset, 'kode' | 'nama'>): { bentuk: BentukEmas
   if (k === 'LM') return { bentuk: 'lm', karat: 24 }
   // data lama tanpa kode: tebak dari nama
   return { bentuk: /tring|pegadaian/i.test(a.nama) ? 'tring' : 'lm', karat: 24 }
+}
+
+/** Patokan harga yang diikuti; null = nilai emas murni (perhiasan). */
+export const PATOKAN_EMAS: Record<BentukEmas, { nama: string; petunjuk: string } | null> = {
+  lm: { nama: 'Antam', petunjuk: 'harga buyback per gram di logammulia.com (menu Harga Buyback)' },
+  tring: { nama: 'Tring', petunjuk: 'harga per gram yang tertera di aplikasi Tring' },
+  perhiasan: null
 }
 
 export const kodeEmas = (bentuk: BentukEmas, karat: number) => (bentuk === 'tring' ? 'TRING' : bentuk === 'perhiasan' ? `${karat}K` : 'LM')

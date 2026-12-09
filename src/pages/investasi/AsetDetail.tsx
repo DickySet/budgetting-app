@@ -8,7 +8,7 @@ import { LineChart } from '../../components/charts/LineChart'
 import {
   Button, Disclosure, Empty, Glyph, ListRow, ProfitLoss, RowValue, Section, Sheet, Stat, Stats, berhasil, confirmTwice
 } from '../../components/ui'
-import { JENIS, LABEL_HARGA, bentukEmas } from './jenis'
+import { JENIS, LABEL_HARGA, PATOKAN_EMAS, bentukEmas } from './jenis'
 import { FormMutasi } from './FormMutasi'
 import { FormHarga } from './FormHarga'
 
@@ -102,20 +102,20 @@ function DetailSheet({ asetId, onClose, buka }: { asetId: string; onClose: () =>
 /** Cara harga emas otomatis dihitung, sesuai bentuknya. */
 function KeteranganEmas({ aset, onKalibrasi }: { aset: Aset; onKalibrasi: () => void }) {
   const { bentuk, karat } = bentukEmas(aset)
-  if (bentuk === 'tring') {
+  const patokan = PATOKAN_EMAS[bentuk]
+  if (patokan) {
     const belum = (aset.faktor || 1) === 1
     return (
       <p className="mt-1 text-[13px] text-ink-2">
-        {belum ? 'Harga belum disamakan dengan aplikasi Tring; sementara memakai harga emas murni. ' : 'Harga mengikuti aplikasi Tring dan ikut naik-turun harian bersama harga emas dunia. Kalau mulai beda, samakan lagi. '}
-        <Button variant="ghost" size="link" onClick={onKalibrasi}>{belum ? 'Samakan dengan Tring' : 'Samakan lagi'}</Button>
+        {belum ? `Harga belum disamakan dengan ${patokan.nama}; sementara memakai harga emas murni. `
+          : `Harga mengikuti ${patokan.nama} dan ikut naik-turun harian bersama harga emas dunia. Kalau mulai beda, samakan lagi. `}
+        <Button variant="ghost" size="link" onClick={onKalibrasi}>{belum ? `Samakan dengan ${patokan.nama}` : 'Samakan lagi'}</Button>
       </p>
     )
   }
   return (
     <p className="mt-1 text-[13px] text-ink-2">
-      {bentuk === 'perhiasan'
-        ? `Nilai = berat × kadar ${karat}K (${Math.round((karat / 24) * 1000) / 10}% emas) × harga emas murni hari ini. Ongkos bikin tidak ikut dinilai, jadi wajar terlihat rugi di awal.`
-        : 'Nilai = kandungan emas murni × harga emas murni hari ini, sama untuk toko mana pun. Harga jual sebenarnya tercatat saat kamu Jual.'}
+      Nilai = berat × kadar {karat}K ({Math.round((karat / 24) * 1000) / 10}% emas) × harga emas murni hari ini. Ongkos bikin tidak ikut dinilai, jadi wajar terlihat rugi di awal.
     </p>
   )
 }
