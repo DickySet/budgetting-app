@@ -10,9 +10,10 @@ import { Body, Hero, HeroTitle } from '../../components/layout/Page'
 import type { Tab } from '../../components/layout/BottomNav'
 import { LineChart } from '../../components/charts/LineChart'
 import {
-  Badge, BarList, Button, Chevron, Collapse, Empty, Glyph, ListRow, MetricCard, Money, ProfitLoss, RowValue, Section, TrendPill
+  Badge, BarList, Button, Chevron, Collapse, Empty, Glyph, ListRow, MetricCard, Money, ProfitLoss, RowValue, Section, Segmented, TrendPill
 } from '../../components/ui'
-import { JENIS, LABEL_HARGA, URUTAN_JENIS } from './jenis'
+import { JENIS, LABEL_HARGA } from './jenis'
+import { useSudutPandang } from './sudut'
 import { Proyeksi } from './Proyeksi'
 import { AsetDetail } from './AsetDetail'
 import { useRefreshHarga } from './useRefreshHarga'
@@ -23,19 +24,17 @@ export function InvestasiPage({ go }: { go: (tab: Tab) => void }) {
   const [grafik, toggleGrafik] = useToggle('kk_grafik_investasi')
   const { refresh, loading, msg } = useRefreshHarga()
 
-  const posisi = useMemo(() => semuaPosisi(db), [db])
+  const semua = useMemo(() => semuaPosisi(db), [db])
+  const sp = useSudutPandang(semua)
+  const posisi = sp.terpilih
   const riwayat = useMemo(() => riwayatNilai(db, posisi.map(p => p.aset.id)), [db, posisi])
-  const nilai = posisi.reduce((s, p) => s + p.nilai, 0)
+  const nilai = sp.nilai
   const modal = posisi.reduce((s, p) => s + p.modal, 0)
   const realisasi = posisi.reduce((s, p) => s + p.realisasi, 0)
-  const jenisAda = URUTAN_JENIS.filter(j => posisi.some(p => p.aset.jenis === j))
+  const jenisAda = sp.pov === 'semua' ? sp.jenisAda : [sp.pov]
   const hargaTerakhir = posisi.map(p => p.hargaTanggal).filter(Boolean).sort().pop()
-  const komposisi = jenisAda.map(j => {
-    const v = posisi.filter(p => p.aset.jenis === j).reduce((s, p) => s + p.nilai, 0)
-    return { key: j, value: v, label: <>{JENIS[j].label} <span className="text-ink-2">{nilai ? Math.round((v / nilai) * 100) : 0}%</span></> }
-  })
 
-  if (!posisi.length) {
+  if (!semua.length) {
     return (
       <>
         <Hero><HeroTitle>Investasi</HeroTitle></Hero>
@@ -54,7 +53,7 @@ export function InvestasiPage({ go }: { go: (tab: Tab) => void }) {
     <>
       <Hero>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[15px] text-ink-2">Nilai investasi</span>
+          <span className="text-[15px] text-ink-2">{sp.pov === 'semua' ? 'Nilai investasi' : `Nilai ${sp.namaPov}`}{sp.totalJumlah && ` · ${sp.totalJumlah}`}</span>
           <Button variant="ghost" size="link" icon="refresh" spinning={loading} onClick={refresh} disabled={loading || status === 'offline'}>
             {loading ? 'Mengambil' : 'Perbarui harga'}
           </Button>
@@ -73,6 +72,11 @@ export function InvestasiPage({ go }: { go: (tab: Tab) => void }) {
       </Hero>
 
       <Body>
+        {sp.tampilPilihan && (
+          <motion.div variants={itemVariants} className="mb-3">
+            <Segmented variant="scroll" value={sp.pov} onChange={sp.setPov} options={sp.opsi} label="Sudut pandang investasi" />
+          </motion.div>
+        )}
         <motion.div variants={itemVariants} className="grid grid-cols-3 gap-2.5">
           <MetricCard size="sm" icon="wallet" label="Modal" value={modal} foot={`${posisi.length} aset`} />
           <MetricCard
@@ -88,8 +92,8 @@ export function InvestasiPage({ go }: { go: (tab: Tab) => void }) {
           <MetricCard size="sm" icon="check" label="Terealisasi" value={realisasi} format={rpShortSigned} tone="neg" foot="dari penjualan" />
         </motion.div>
 
-        <Section title="Komposisi" action={hargaTerakhir && <span className="text-[13px] text-ink-2">harga per {tglPendek(hargaTerakhir)}</span>}>
-          <BarList items={komposisi} />
+        <Section title={sp.judulKomposisi} action={hargaTerakhir && <span className="text-[13px] text-ink-2">harga per {tglPendek(hargaTerakhir)}</span>}>
+          <BarList items={sp.komposisi} />
         </Section>
 
         {jenisAda.map(j => (

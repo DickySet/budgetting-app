@@ -6,8 +6,9 @@ import { rpShortSigned, tglPendek } from '../../format'
 import { PageHeader } from '../../components/layout/Page'
 import type { Tab } from '../../components/layout/navigation'
 import { LineChart } from '../../components/charts/LineChart'
-import { BarList, Button, DataTable, Empty, MetricCard, Panel, TrendPill } from '../../components/ui'
-import { JENIS, URUTAN_JENIS } from './jenis'
+import { BarList, Button, DataTable, Empty, MetricCard, Panel, Segmented, TrendPill } from '../../components/ui'
+import { JENIS } from './jenis'
+import { useSudutPandang } from './sudut'
 import { KOLOM_INVESTASI_LENGKAP, TotalInvestasi } from './kolom'
 import { Proyeksi } from './Proyeksi'
 import { AsetDetail } from './AsetDetail'
@@ -19,16 +20,14 @@ export function InvestasiDesktop({ go }: { go: (tab: Tab) => void }) {
   const [detail, setDetail] = useState<string | null>(null)
   const { refresh, loading, msg } = useRefreshHarga()
 
-  const posisi = useMemo(() => semuaPosisi(db), [db])
+  const semua = useMemo(() => semuaPosisi(db), [db])
+  const sp = useSudutPandang(semua)
+  const posisi = sp.terpilih
   const riwayat = useMemo(() => riwayatNilai(db, posisi.map(p => p.aset.id)), [db, posisi])
-  const nilai = posisi.reduce((s, p) => s + p.nilai, 0)
+  const nilai = sp.nilai
   const modal = posisi.reduce((s, p) => s + p.modal, 0)
   const realisasi = posisi.reduce((s, p) => s + p.realisasi, 0)
   const hargaTerakhir = posisi.map(p => p.hargaTanggal).filter(Boolean).sort().pop()
-  const komposisi = URUTAN_JENIS
-    .map(j => ({ j, v: posisi.filter(p => p.aset.jenis === j).reduce((s, p) => s + p.nilai, 0) }))
-    .filter(x => x.v > 0)
-    .map(({ j, v }) => ({ key: j, value: v, label: <>{JENIS[j].label} <span className="text-ink-2">{nilai ? Math.round((v / nilai) * 100) : 0}%</span></> }))
 
   const header = (
     <PageHeader
@@ -46,7 +45,7 @@ export function InvestasiDesktop({ go }: { go: (tab: Tab) => void }) {
     />
   )
 
-  if (!posisi.length) {
+  if (!semua.length) {
     return (
       <>
         {header}
@@ -61,9 +60,21 @@ export function InvestasiDesktop({ go }: { go: (tab: Tab) => void }) {
   return (
     <>
       {header}
+      {sp.tampilPilihan && (
+        <div className="mb-5 flex items-center gap-3">
+          <span className="text-[13px] font-medium text-ink-2">Lihat</span>
+          <Segmented value={sp.pov} onChange={sp.setPov} options={sp.opsi} label="Sudut pandang investasi" className="w-auto [&_button]:px-4" />
+        </div>
+      )}
       <div className="grid grid-cols-12 gap-5">
         <div className="col-span-12 grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <MetricCard highlight icon="chart" label="Nilai investasi" value={nilai} foot={`${posisi.length} aset`} />
+          <MetricCard
+            highlight
+            icon={sp.pov === 'semua' ? 'chart' : JENIS[sp.pov].icon}
+            label={sp.pov === 'semua' ? 'Nilai investasi' : `Nilai ${sp.namaPov}`}
+            value={nilai}
+            foot={[`${posisi.length} aset`, sp.totalJumlah].filter(Boolean).join(' · ')}
+          />
           <MetricCard icon="wallet" label="Modal" value={modal} foot="harga beli rata-rata" />
           <MetricCard
             icon="in"
@@ -77,15 +88,15 @@ export function InvestasiDesktop({ go }: { go: (tab: Tab) => void }) {
           <MetricCard icon="check" label="Terealisasi" value={realisasi} format={rpShortSigned} tone="neg" foot="dari penjualan" />
         </div>
 
-        <Panel className="col-span-12 xl:col-span-8" title="Nilai vs modal" subtitle="Perkembangan nilai portofolio dibanding uang yang ditanam.">
+        <Panel className="col-span-12 xl:col-span-8" title="Nilai vs modal" subtitle={`Perkembangan nilai ${sp.pov === 'semua' ? 'portofolio' : sp.namaPov} dibanding uang yang ditanam.`}>
           <LineChart data={riwayat} title="Nilai investasi dibanding modal" />
         </Panel>
 
-        <Panel className="col-span-12 xl:col-span-4" title="Komposisi" subtitle="Porsi nilai per jenis aset.">
-          <BarList items={komposisi} />
+        <Panel className="col-span-12 xl:col-span-4" title={sp.judulKomposisi} subtitle={sp.subKomposisi}>
+          <BarList items={sp.komposisi} />
         </Panel>
 
-        <Panel className="col-span-12" title="Semua aset" subtitle="Klik baris untuk melihat riwayat, mencatat beli/jual, atau mengubah harga.">
+        <Panel className="col-span-12" title={sp.pov === 'semua' ? 'Semua aset' : `Aset ${sp.namaPov}`} subtitle="Klik baris untuk melihat riwayat, mencatat beli/jual, atau mengubah harga.">
           <DataTable
             rows={posisi}
             rowKey={p => p.aset.id}

@@ -6,6 +6,7 @@ import { useLedgerRows, type BarisBuku, type JenisBaris } from '../../hooks/useL
 import type { Transaksi } from '../../types'
 import { useStore } from '../../store'
 import { Button, DataTable, Panel, SearchInput, Segmented, Select, type Kolom } from '../../components/ui'
+import { TombolAksi, useAksiBaris } from '../../components/AksiBaris'
 
 type FilterJenis = 'semua' | 'masuk' | 'keluar' | 'transfer' | 'investasi'
 
@@ -52,7 +53,7 @@ const KOLOM: Kolom<BarisBuku>[] = [
 
 /**
  * Semua aktivitas di periode terpilih: cari, saring jenis (dan rekening bila `pilihRekening`),
- * klik baris transaksi untuk mengubah.
+ * klik baris (atau tombol di kanan) untuk mengubah / menghapus.
  */
 export function TabelAktivitas({
   rentang, onEdit, className, title = 'Aktivitas', pilihRekening, perHalaman = 10
@@ -64,6 +65,11 @@ export function TabelAktivitas({
   const [q, setQ] = useState('')
   const [jenis, setJenis] = useState<FilterJenis>('semua')
   const [n, setN] = useState(PER_HALAMAN)
+  const aksi = useAksiBaris(onEdit)
+  const kolom: Kolom<BarisBuku>[] = [
+    ...KOLOM,
+    { key: 'aksi', label: <span className="sr-only">Aksi</span>, align: 'right', className: 'w-24 print:hidden', render: b => <TombolAksi baris={b} aksi={aksi} /> }
+  ]
 
   const rows = useMemo(() => {
     const cari = q.trim().toLowerCase()
@@ -94,15 +100,16 @@ export function TabelAktivitas({
       <DataTable
         rows={rows.slice(0, n)}
         rowKey={b => b.key}
-        columns={KOLOM}
+        columns={kolom}
         empty={q || jenis !== 'semua' ? 'Tidak ada yang cocok dengan saringan.' : 'Belum ada aktivitas di periode ini.'}
-        onRowClick={b => b.tx && onEdit(b.tx)}
+        onRowClick={aksi.ubah}
       />
       {rows.length > n && (
         <div className="mt-3 flex justify-center print:hidden">
           <Button variant="soft" size="sm" onClick={() => setN(n + PER_HALAMAN)}>Tampilkan {Math.min(PER_HALAMAN, rows.length - n)} lagi</Button>
         </div>
       )}
+      {aksi.lembar}
     </Panel>
   )
 }

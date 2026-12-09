@@ -4,6 +4,7 @@ import { saldoBerjalan, useLedgerRows, type BarisBuku, type JenisBaris } from '.
 import type { Transaksi } from '../types'
 import type { IconName } from './Icon'
 import { Empty, Glyph, ListRow, RowValue } from './ui'
+import { useAksiBaris } from './AksiBaris'
 
 const IKON: Record<JenisBaris, IconName> = { masuk: 'in', keluar: 'out', transfer: 'transfer', beli: 'chart', jual: 'chart' }
 
@@ -13,6 +14,7 @@ const IKON: Record<JenisBaris, IconName> = { masuk: 'in', keluar: 'out', transfe
  */
 export function Ledger({ baris, limit, onEdit, saldoAwal }: { baris?: BarisBuku[]; limit?: number; onEdit: (t: Transaksi) => void; saldoAwal?: number }) {
   const semua = useLedgerRows()
+  const aksi = useAksiBaris(onEdit)
   const list = (baris ?? semua).slice(0, limit)
   if (!list.length) return <Empty>Belum ada transaksi.</Empty>
   const saldo = saldoAwal !== undefined ? saldoBerjalan(list, saldoAwal) : null
@@ -39,7 +41,7 @@ export function Ledger({ baris, limit, onEdit, saldoAwal }: { baris?: BarisBuku[
                 leading={<Glyph icon={IKON[b.jenis]} tone={arah > 0 ? 'in' : 'default'} />}
                 title={b.judul}
                 subtitle={b.sub}
-                onClick={b.tx ? () => onEdit(b.tx!) : undefined}
+                onClick={() => aksi.ubah(b)}
                 trailing={
                   <RowValue
                     tone={arah > 0 ? 'in' : arah === 0 ? 'muted' : undefined}
@@ -53,6 +55,8 @@ export function Ledger({ baris, limit, onEdit, saldoAwal }: { baris?: BarisBuku[
           )
         })}
       </AnimatePresence>
+      <p className="mt-2 text-center text-[12px] text-ink-2 lg:hidden">Ketuk catatan untuk ubah atau hapus.</p>
+      {aksi.lembar}
     </div>
   )
 }

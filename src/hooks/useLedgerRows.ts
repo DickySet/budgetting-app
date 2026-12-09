@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useStore } from '../store'
 import { num } from '../format'
-import { SATUAN, type Transaksi } from '../types'
+import { SATUAN, type MutasiAset, type Transaksi } from '../types'
 
 export type JenisBaris = 'masuk' | 'keluar' | 'transfer' | 'beli' | 'jual'
 
@@ -16,8 +16,10 @@ export interface BarisBuku {
   judul: string
   sub: string
   kategori: string
-  /** Ada bila baris berasal dari transaksi (bisa diedit). */
+  /** Ada bila baris berasal dari transaksi. */
   tx?: Transaksi
+  /** Ada bila baris berasal dari beli/jual investasi. */
+  mutasi?: MutasiAset
 }
 
 /**
@@ -62,7 +64,8 @@ export function useLedgerRows(akunFilter = ''): BarisBuku[] {
         delta: lewatAkun ? (m.tipe === 'beli' ? -m.nominal : m.nominal) : 0,
         judul: `${m.tipe === 'beli' ? 'Beli' : 'Jual'} ${aset.nama}`,
         sub: `${num(m.jumlah)} ${sat.label}${m.akun_id ? `, ${m.tipe === 'beli' ? 'dari' : 'ke'} ${tempat(m.akun_id, m.kantong_id)}` : ', kepemilikan awal'}`,
-        kategori: 'Investasi'
+        kategori: 'Investasi',
+        mutasi: m
       })
     }
     return out.sort((a, b) => b.tanggal.localeCompare(a.tanggal) || (b.dibuat || '').localeCompare(a.dibuat || ''))

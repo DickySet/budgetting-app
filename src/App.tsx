@@ -21,6 +21,7 @@ import { BagiGaji } from './components/BagiGaji'
 import { dengarBukaBagiGaji } from './lib/aksi'
 import { Toaster } from './components/ui'
 import { PitaVersiBaru } from './components/VersiBaru'
+import { useHargaOtomatis } from './lib/hargaOtomatis'
 
 /**
  * Dua tampilan, data sama:
@@ -35,6 +36,7 @@ export default function App() {
   // null = tertutup; { gaji } = terbuka (gaji = transaksi gaji yang baru dicatat, bila ada)
   const [bagiGaji, setBagiGaji] = useState<{ gaji?: Transaksi } | null>(null)
   useEffect(() => dengarBukaBagiGaji(gaji => setBagiGaji({ gaji })), [])
+  useHargaOtomatis()
 
   if (!loggedIn) return <><Login /><Toaster /><PitaVersiBaru /></>
 

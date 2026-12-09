@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useStore } from '../../store'
 import { SATUAN, type Aset, type JenisAset, type Op } from '../../types'
 import { parseDecimal, today, uid } from '../../format'
-import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil, gagal } from '../../components/ui'
+import { Button, Field, Input, NominalInput, Segmented, Sheet, Switch, berhasil } from '../../components/ui'
 import { JENIS, URUTAN_JENIS } from '../investasi/jenis'
+import { ambilHarga } from '../../lib/hargaOtomatis'
 import { HapusAtauNonaktif } from './HapusAtauNonaktif'
 
 const OPSI_JENIS = URUTAN_JENIS.map(j => ({ value: j, label: JENIS[j].label }))
@@ -44,12 +45,7 @@ export function FormAset({ aset, onClose }: { aset: Aset; onClose: () => void })
     onClose()
     berhasil(`Aset ${nama} ${baru ? 'ditambahkan' : 'diperbarui'}${baru && jumlah > 0 ? ` · ${jumlahText} ${sat.label}` : ''}`)
     // harga otomatis untuk aset baru: kirim dulu ke server, lalu minta harga pasarnya
-    if (baru && sumber_harga === 'auto') {
-      void (async () => {
-        if (!(await sync())) return
-        berhasil(await updateHarga())
-      })().catch(e => gagal(`Harga belum bisa diambil: ${e instanceof Error ? e.message : e}`))
-    }
+    if (baru && sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
   }
 
   return (

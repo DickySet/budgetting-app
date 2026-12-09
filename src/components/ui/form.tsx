@@ -14,7 +14,7 @@ export function Field({ label, hint, children, as = 'label', className }: { labe
   const Tag = as
   return (
     <Tag className={cn('mb-3.5 flex flex-col gap-1.5', className)}>
-      <span className="text-[13px] font-medium text-ink-2">{label}</span>
+      {label != null && label !== '' && <span className="text-[13px] font-medium text-ink-2">{label}</span>}
       {children}
       {hint && <small className="text-[13px] text-ink-2">{hint}</small>}
     </Tag>

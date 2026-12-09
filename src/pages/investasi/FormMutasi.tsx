@@ -3,12 +3,13 @@ import { useStore } from '../../store'
 import { parseDecimal, rp, today, uid } from '../../format'
 import { SATUAN, type Aset, type MutasiAset } from '../../types'
 import { hitungPosisi } from '../../calc'
+import { ambilHarga } from '../../lib/hargaOtomatis'
 import { AkunSelect, KantongSelect } from '../../components/pickers'
 import { Button, Field, Input, NominalInput, Segmented, Sheet, berhasil, confirmTwice } from '../../components/ui'
 
 /** Catat beli / jual aset. */
 export function FormMutasi({ aset, tipe, edit, onClose }: { aset: Aset; tipe: 'beli' | 'jual'; edit?: MutasiAset; onClose: () => void }) {
-  const { db, upsert, remove } = useStore()
+  const { db, upsert, remove, sync, updateHarga } = useStore()
   const sat = SATUAN[aset.jenis]
   const [m, setM] = useState<MutasiAset>(() => edit ?? {
     id: uid(), tanggal: today(), aset_id: aset.id, tipe, jumlah: 0, nominal: 0,
@@ -28,7 +29,9 @@ export function FormMutasi({ aset, tipe, edit, onClose }: { aset: Aset; tipe: 'b
     if (!awal && (!m.nominal || m.nominal <= 0)) return setErr(beli ? 'Isi total bayar: uang ini keluar dari rekening' : 'Isi total uang yang diterima')
     upsert('MutasiAset', { ...m, jumlah, dibuat: m.dibuat || new Date().toISOString() })
     onClose()
-    berhasil(edit ? 'Perubahan disimpan' : `${beli ? 'Pembelian' : 'Penjualan'} ${aset.nama} ${rp(m.nominal)} dicatat`)
+    berhasil(edit ? 'Perubahan disimpan' : `${beli ? 'Pembelian' : 'Penjualan'} ${aset.nama} dicatat`)
+    // harga pasar langsung diambil supaya nilai investasi ikut terbaru
+    if (aset.sumber_harga === 'auto') void ambilHarga(sync, updateHarga)
   }
   const hapus = () => {
     if (!edit || !confirmTwice()) return
