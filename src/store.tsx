@@ -32,6 +32,9 @@ interface Store {
   resetSemua: () => Promise<number>
 }
 
+/** Jeda sinkron otomatis selama app terbuka dan terlihat. */
+const SINKRON_BERKALA_MS = 60_000
+
 const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -52,14 +55,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLoggedIn(false)
   }, [])
 
-  const sync = useCallback(async () => {
+  /** `diam`: sinkron latar (berkala) tanpa menampilkan status "menyinkron" dan tanpa mengulang. */
+  const sync = useCallback(async (diam = false) => {
     if (!api.getToken()) return false
     if (busy.current) {
-      again.current = true
+      if (!diam) again.current = true
       return true
     }
     busy.current = true
-    setStatus('syncing')
+    if (!diam) setStatus('syncing')
     try {
       // 1) kirim antrian perubahan lokal
       let outbox = api.loadOutbox()
@@ -72,8 +76,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       // 2) ambil data terbaru, lalu timpa dengan perubahan yang masuk selama proses
       const server = await api.fetchAll()
+      // tampilan hanya digambar ulang bila data memang berubah (sinkron berkala tiap menit)
+      const berubah = JSON.stringify(server) !== JSON.stringify(api.loadCache())
       api.saveCache(server)
-      setDb(api.applyOps(server, api.loadOutbox()))
+      if (berubah || api.loadOutbox().length) setDb(api.applyOps(server, api.loadOutbox()))
       setSyncedAt(api.getSyncedAt())
       setError(null)
       setStatus('idle')
@@ -147,15 +153,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return dihapus
   }, [sync])
 
-  // sinkron saat dibuka, saat kembali ke aplikasi, dan saat online lagi
+  // sinkron saat dibuka, saat kembali ke aplikasi, saat online lagi, dan tiap menit selama app terlihat
   useEffect(() => {
     if (!loggedIn) return
     void sync()
     const onVisible = () => document.visibilityState === 'visible' && void sync()
     const onOnline = () => void sync()
+    const berkala = setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) void sync(true)
+    }, SINKRON_BERKALA_MS)
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('online', onOnline)
     return () => {
+      clearInterval(berkala)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('online', onOnline)
     }
